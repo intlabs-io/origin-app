@@ -1,0 +1,78 @@
+# This file specifies files that are *not* uploaded to Google Cloud Platform
+# using gcloud. It follows the same syntax as .gitignore, with the addition of
+# "#!include" directives (which insert the entries of the given .gitignore-style
+# file at that point).
+#
+# For more information, run:
+#   $ gcloud topic gcloudignore
+#
+.gcloudignore
+# If you would like to upload your .git directory, .gitignore file or files
+# from your .gitignore file, remove the corresponding line
+# below:
+.git
+.gitignore
+
+# Development files
+node_modules/
+*.log
+*.tmp
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+.env
+.env.*
+
+# Documentation
+*.md
+!README.md
+
+# Test files
+*_test.go
+*test.py
+tests/
+test/
+e2e/
+
+# Build artifacts
+dist/
+build/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Docker development files
+docker-compose.yml
+docker-compose.*.yml
+Dockerfile.dev
+*.Dockerfile.dev
+
+# Scripts (except the ones needed for Cloud Build)
+scripts/
+!scripts/deploy-cloud-run.sh
+
+# Frontend development
+*.map
+.next/
+.nuxt/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.pytest_cache/
+venv/
+env/
+
+# Temporary files
+*.bak
+*.backup
+*~
+
+# API Gateway generated files
+api-gateway/openapi-spec-deployed.yaml
+api-gateway/*.bak 
