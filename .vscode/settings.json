@@ -1,0 +1,39 @@
+{
+    "python.formatting.provider": "black",
+    "python.formatting.blackPath": "/home/<user>/.local/bin/black",
+    "editor.codeActionsOnSave": {
+        "source.organizeImports": "always"
+    },
+    "go.useLanguageServer": true,
+    "go.languageServerFlags": [
+        "serve"
+    ],
+    "go.toolsManagement.autoUpdate": true,
+    "gitpod": {
+        "remote": {
+            "useLocalApp": true
+        }
+    },
+    "cSpell.words": [
+        "actionexecutor",
+        "pino",
+        "rulesexecutor",
+        "stytch"
+    ],
+    "sqltools.connections": [
+        {
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 5432,
+            "driver": "PostgreSQL",
+            "name": "workflow",
+            "database": "workflow",
+            "username": "dev",
+            "password": "supersecret"
+        }
+    ],
+    "editor.formatOnSave": true,
+    "files.associations": {
+        "*.css": "tailwindcss"
+    }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "origin",
+  "version": "0.1.13",
+  "description": "Origin is a middleware to securely share sensitive data between disparate data sources using dynamically defined attribute level access rules applied via a Benthos stream processing job.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/intlabs-io/origin.git"
+  },
+  "author": "dev@intlabs.io",
+  "scripts": {
+    "postinstall": "husky install",
+    "format": "prettier --write .",
+    "format-check": "prettier --check ."
+  },
+  "lint-staged": {
+    "*.{js,ts,tsx,css}": "prettier --write"
+  },
+  "devDependencies": {
+    "@trivago/prettier-plugin-sort-imports": "^4.3.0",
+    "@types/node": "^20.12.12",
+    "husky": "^8.0.0",
+    "lint-staged": "^13.2.2",
+    "prettier": "^3.3.3"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "trailingComma": "all",
+    "importOrder": [
+      "^@/(.*)$",
+      "^[./]"
+    ],
+    "importOrderParserPlugins": [
+      "typescript",
+      "jsx",
+      "decorators-legacy"
+    ],
+    "importOrderSeparation": true,
+    "importOrderSortSpecifiers": true,
+    "plugins": [
+      "@trivago/prettier-plugin-sort-imports"
+    ]
+  }
+}

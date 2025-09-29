@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Registry",
+      "type": "go",
+      "request": "attach",
+      "mode": "remote",
+      "substitutePath": [
+          {
+              "from": "${workspaceFolder}/",
+              "to": "/go/src/github.com/intlabs-io/origin/",
+          },
+      ],
+      "port": 2345,
+      "host": "127.0.0.1",
+      "showLog": true,
+      "apiVersion": 2,
+      "trace": "verbose"
+    }
+  ]
+}

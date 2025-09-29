@@ -1,0 +1,135 @@
+services:
+  postgres:
+    image: postgres:15
+    restart: always
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: postgrespassword
+
+  psql:
+    image: postgres:15
+    container_name: psql
+    environment:
+      PGHOST: postgres
+      PGPASSWORD: postgrespassword
+      PGUSER: postgres
+      PGDATABASE: postgres
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app
+    entrypoint: ['psql']
+    profiles:
+      - psql
+
+  graphql-engine:
+    image: hasura/graphql-engine:v2.46.0
+    ports:
+      - '8080:8080'
+    restart: always
+    environment:
+      ## postgres database to store Hasura metadata
+      HASURA_GRAPHQL_METADATA_DATABASE_URL: postgres://postgres:postgrespassword@postgres:5432/postgres
+      ## this env var can be used to add the above postgres database to Hasura as a data source. this can be removed/updated based on your needs
+      PG_DATABASE_URL: postgres://postgres:postgrespassword@postgres:5432/postgres
+      ## enable the console served by server
+      HASURA_GRAPHQL_ENABLE_CONSOLE: 'true' # set to "false" to disable console
+      ## enable debugging mode. It is recommended to disable this in production
+      HASURA_GRAPHQL_DEV_MODE: 'true'
+      HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup, http-log, webhook-log, websocket-log, query-log
+      ## uncomment next line to run console offline (i.e load console assets from server instead of CDN)
+      # HASURA_GRAPHQL_CONSOLE_ASSETS_DIR: /srv/console-assets
+      HASURA_GRAPHQL_ADMIN_SECRET: admin_secret
+      HASURA_GRAPHQL_JWT_SECRET: '{"jwk_url":"https://test.stytch.com/v1/b2b/sessions/jwks/project-test-b1b93ca8-3bef-44c6-b86d-392673da25f9"}'
+      HASURA_GRAPHQL_METADATA_DEFAULTS: '{"backend_configs":{"dataconnector":{"athena":{"uri":"http://data-connector-agent:8081/api/v1/athena"},"mariadb":{"uri":"http://data-connector-agent:8081/api/v1/mariadb"},"mysql8":{"uri":"http://data-connector-agent:8081/api/v1/mysql"},"oracle":{"uri":"http://data-connector-agent:8081/api/v1/oracle"},"snowflake":{"uri":"http://data-connector-agent:8081/api/v1/snowflake"}}}}'
+    depends_on:
+      data-connector-agent:
+        condition: service_healthy
+
+  data-connector-agent:
+    image: hasura/graphql-data-connector:v2.46.0
+    restart: always
+    ports:
+      - 8081:8081
+    environment:
+      QUARKUS_LOG_LEVEL: ERROR # FATAL, ERROR, WARN, INFO, DEBUG, TRACE
+      ## https://quarkus.io/guides/opentelemetry#configuration-reference
+      QUARKUS_OPENTELEMETRY_ENABLED: 'false'
+      ## QUARKUS_OPENTELEMETRY_TRACER_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:8081/api/v1/athena/health']
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 5s
+
+  lazy-lagoon:
+    # image: cosmtrek/air
+    build:
+      context: './lazy-lagoon'
+      dockerfile: 'Dockerfile.dev'
+    networks:
+      - app
+    ports:
+      - '4040:4040'
+    working_dir: '/app'
+    env_file:
+      - path: ./lazy-lagoon/.env.local
+        required: false
+    volumes:
+      - ./lazy-lagoon:/app
+
+  restructured:
+    build:
+      context: ./restructured
+      dockerfile: ./Dockerfile
+    container_name: restructured
+    networks:
+      - app
+    ports:
+      - '8000:8000'
+    working_dir: '/app'
+    volumes:
+      - './restructured:/app/'
+    env_file:
+      - path: ./restructured/.env.local
+        required: false
+    restart: 'unless-stopped'
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: gotenberg
+    networks:
+      - app
+    ports:
+      - '3004:3000'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://gotenberg:3000/health']
+      interval: 100s
+      retries: 5
+
+  xlsx-processor:
+    # image: cosmtrek/air
+    build:
+      context: './xlsx-processor'
+      dockerfile: 'Dockerfile.dev'
+    container_name: xlsx-processor
+    env_file: 
+      - path: ./xlsx-processor/.env.local
+        required: false
+    networks:
+      - app
+    ports:
+      - '8087:8080'
+    working_dir: '/app'
+    volumes:
+      - './xlsx-processor:/app'
+
+volumes:
+  db_data:
+
+networks:
+  app:
+    driver: bridge
