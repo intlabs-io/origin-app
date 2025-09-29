@@ -1,0 +1,339 @@
+name: Deploy Preview Processors
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        required: true
+        type: string
+      region:
+        required: true
+        type: string
+    outputs:
+      lazy-lagoon-url:
+        description: "Lazy Lagoon service URL"
+        value: ${{ jobs.deploy-processors.outputs.lazy-lagoon-url }}
+      xlsx-processor-url:
+        description: "XLSX Processor service URL"
+        value: ${{ jobs.deploy-processors.outputs.xlsx-processor-url }}
+      restructured-url:
+        description: "Restructured service URL"
+        value: ${{ jobs.deploy-processors.outputs.restructured-url }}
+      steganography-url:
+        description: "Steganography service URL"
+        value: ${{ jobs.deploy-processors.outputs.steganography-url }}
+
+jobs:
+  deploy-processors:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    outputs:
+      lazy-lagoon-url: ${{ steps.get-urls.outputs.lazy-lagoon-url }}
+      xlsx-processor-url: ${{ steps.get-urls.outputs.xlsx-processor-url }}
+      restructured-url: ${{ steps.get-urls.outputs.restructured-url }}
+      steganography-url: ${{ steps.get-urls.outputs.steganography-url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Authenticate with Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: 'projects/${{ secrets.NONPROD_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/github/providers/github-actions'
+          service_account: 'github-actions-sa@${{ secrets.NONPROD_PROJECT_ID }}.iam.gserviceaccount.com'
+      
+      - name: Cache Google Cloud SDK 
+        id: 'cache-gcloud'
+        uses: actions/cache@v4
+        with: 
+            path: /opt/hostedtoolcache/gcloud
+            key: ${{ runner.os }}-gcloud
+      
+      - name: Setup Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+      
+      - name: Configure Docker auth
+        run: gcloud auth configure-docker
+      
+      - name: Check existing deployments and changes
+        id: check-changes
+        run: |
+          PR_NUMBER=${{ inputs.pr_number }}
+          echo "Checking existing deployments and changes for PR #$PR_NUMBER..."
+          echo "Current commit: ${{ github.sha }}"
+          
+          # Initialize arrays to track what needs to be built
+          SERVICES_TO_BUILD=""
+          EXISTING_SERVICES=""
+          
+          # Check each service for existing deployment and changes
+          for service in lazy-lagoon xlsx-processor restructured steganography; do
+            echo "Checking $service..."
+            
+            # Check if preview deployment already exists
+            if gcloud run services describe "pr-$PR_NUMBER-$service" --region=${{ inputs.region }} &>/dev/null; then
+              echo "✓ Preview deployment exists for $service"
+              EXISTING_SERVICES="$EXISTING_SERVICES $service"
+              
+              # Get the commit SHA that was used for the last deployment
+              DEPLOYED_SHA=$(gcloud run services describe "pr-$PR_NUMBER-$service" --region=${{ inputs.region }} --format='value(metadata.annotations.git-commit-sha)' 2>/dev/null || echo "")
+              
+              echo "  Deployed SHA: $DEPLOYED_SHA"
+              echo "  Current SHA: ${{ github.sha }}"
+              
+              # Check if there are any changes in the service directory since the deployed commit
+              if [ -n "$DEPLOYED_SHA" ] && [ "$DEPLOYED_SHA" != "unknown" ] && [ "$DEPLOYED_SHA" != "${{ github.sha }}" ]; then
+                # Compare against the deployed commit
+                if git diff --quiet $DEPLOYED_SHA ${{ github.event.pull_request.head.sha }} -- $service/; then
+                  echo "  No changes detected in $service/ directory since deployed commit $DEPLOYED_SHA"
+                else
+                  echo "  Changes detected in $service/ directory since deployed commit $DEPLOYED_SHA - will rebuild"
+                  SERVICES_TO_BUILD="$SERVICES_TO_BUILD $service"
+                fi
+              elif [ "$DEPLOYED_SHA" = "${{ github.event.pull_request.head.sha }}" ]; then
+                echo "  Service already deployed with current commit - no rebuild needed"
+              else
+                echo "  No deployed commit hash found or unknown - will rebuild to be safe"
+                SERVICES_TO_BUILD="$SERVICES_TO_BUILD $service"
+              fi
+            else
+              echo "✗ No preview deployment exists for $service - will build"
+              SERVICES_TO_BUILD="$SERVICES_TO_BUILD $service"
+            fi
+          done
+          
+          # Clean up the strings and set outputs
+          SERVICES_TO_BUILD=$(echo $SERVICES_TO_BUILD | xargs)
+          EXISTING_SERVICES=$(echo $EXISTING_SERVICES | xargs)
+          
+          echo "services-to-build=$SERVICES_TO_BUILD" >> $GITHUB_OUTPUT
+          echo "existing-services=$EXISTING_SERVICES" >> $GITHUB_OUTPUT
+          
+          echo "Services to build: $SERVICES_TO_BUILD"
+          echo "Existing services: $EXISTING_SERVICES"
+          
+          # If no services need building, we can skip the build step
+          if [ -z "$SERVICES_TO_BUILD" ]; then
+            echo "skip-build=true" >> $GITHUB_OUTPUT
+            echo "All services are up to date - skipping build"
+          else
+            echo "skip-build=false" >> $GITHUB_OUTPUT
+            echo "Will build: $SERVICES_TO_BUILD"
+          fi
+      
+      - name: Deploy preview services (conditional)
+        if: steps.check-changes.outputs.skip-build != 'true'
+        run: |
+          PR_NUMBER=${{ inputs.pr_number }}
+          SERVICES_TO_BUILD="${{ steps.check-changes.outputs.services-to-build }}"
+          echo "Deploying services for PR #$PR_NUMBER: $SERVICES_TO_BUILD"
+          
+          # Create temporary directory for build IDs
+          BUILD_DIR=$(mktemp -d)
+          
+          # Deploy only the services that need building
+          for service in $SERVICES_TO_BUILD; do
+            echo "Deploying pr-$PR_NUMBER-$service..."
+            
+            gcloud builds submit $service \
+              --config=$service/cloudbuild.yaml \
+              --substitutions=COMMIT_SHA=${{ github.sha }},SHORT_SHA=${GITHUB_SHA::7},_DEPLOY_REGION=${{ inputs.region }},_SERVICE_NAME=pr-$PR_NUMBER-$service,_MAX_INSTANCES=10,_ENVIRONMENT=nonprod,_GIT_COMMIT_SHA=${{ github.event.pull_request.head.sha }} \
+              --async \
+              --format="value(name)" > $BUILD_DIR/$service-pr-build.txt &
+          done
+          
+          # Wait for all builds to submit
+          wait
+          
+          echo "All builds submitted, monitoring progress..."
+          
+          # Monitor each build
+          failed=false
+          for service in $SERVICES_TO_BUILD; do
+            if [ -f "$BUILD_DIR/$service-pr-build.txt" ]; then
+              build_id=$(cat $BUILD_DIR/$service-pr-build.txt)
+              echo "Monitoring $service build: $build_id"
+              
+              # Check build status instead of streaming logs (which can be unreliable in CI)
+              while true; do
+                STATUS=$(gcloud builds describe $build_id --format="value(status)")
+                echo "$service build status: $STATUS"
+                
+                case $STATUS in
+                  SUCCESS)
+                    echo "✓ $service build completed successfully"
+                    break
+                    ;;
+                  FAILURE|TIMEOUT|CANCELLED)
+                    echo "✗ $service build failed with status: $STATUS"
+                    failed=true
+                    break
+                    ;;
+                  *)
+                    echo "Build still running..."
+                    sleep 10
+                    ;;
+                esac
+              done
+            else
+              echo "ERROR: Build ID file not found for $service"
+              failed=true
+            fi
+          done
+          
+          if [ "$failed" = true ]; then
+            echo "One or more builds failed!"
+            exit 1
+          fi
+          
+          # Clean up
+          rm -rf $BUILD_DIR
+          
+          echo "All preview services deployed successfully!"
+      
+      - name: Get preview URLs
+        id: get-urls
+        run: |
+          PR_NUMBER=${{ inputs.pr_number }}
+          SERVICES_TO_BUILD="${{ steps.check-changes.outputs.services-to-build }}"
+          SKIP_BUILD="${{ steps.check-changes.outputs.skip-build }}"
+          
+          # Function to wait for newly deployed service and get URL
+          get_service_url() {
+            local service_name=$1
+            local output_var_name=$2
+            local max_attempts=30
+            local attempt=1
+            
+            echo "Getting URL for $service_name..."
+            while [ $attempt -le $max_attempts ]; do
+              if gcloud run services describe $service_name --region=${{ inputs.region }} &>/dev/null; then
+                URL=$(gcloud run services describe $service_name --region=${{ inputs.region }} --format='value(status.url)')
+                if [ -n "$URL" ]; then
+                  # Clean up URL and set directly to GitHub output
+                  URL=$(echo "$URL" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+                  echo "$output_var_name=$URL" >> $GITHUB_OUTPUT
+                  echo "  ✓ $service_name URL: $URL"
+                  return 0
+                fi
+              fi
+              echo "  Waiting for $service_name to be ready... (attempt $attempt/$max_attempts)"
+              sleep 10
+              ((attempt++))
+            done
+            
+            echo "  ✗ $service_name not ready after $max_attempts attempts"
+            echo "$output_var_name=" >> $GITHUB_OUTPUT  # Set empty value
+            return 1
+          }
+
+          echo "Getting service URLs for all processors..."
+
+          # Get service URLs and set GitHub outputs directly
+          get_service_url "pr-$PR_NUMBER-lazy-lagoon" "lazy-lagoon-url"
+          get_service_url "pr-$PR_NUMBER-xlsx-processor" "xlsx-processor-url"  
+          get_service_url "pr-$PR_NUMBER-restructured" "restructured-url"
+          get_service_url "pr-$PR_NUMBER-steganography" "steganography-url"
+          
+      - name: Update shared preview comment with processors info
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = context.issue.number;
+            const servicesToBuild = '${{ steps.check-changes.outputs.services-to-build }}';
+            const existingServices = '${{ steps.check-changes.outputs.existing-services }}';
+            const skipBuild = '${{ steps.check-changes.outputs.skip-build }}' === 'true';
+            
+            // Get service URLs
+            const lazyLagoonUrl = '${{ steps.get-urls.outputs.lazy-lagoon-url }}';
+            const xlsxProcessorUrl = '${{ steps.get-urls.outputs.xlsx-processor-url }}';
+            const restructuredUrl = '${{ steps.get-urls.outputs.restructured-url }}';
+            const steganographyUrl = '${{ steps.get-urls.outputs.steganography-url }}';
+            
+            // Create service status indicators
+            const getServiceStatus = (serviceName, url) => {
+              if (!url) return '❌ Not available';
+              
+              if (servicesToBuild.includes(serviceName)) {
+                return '🆕 Newly built';
+              } else if (existingServices.includes(serviceName)) {
+                return '♻️ Reused existing';
+              }
+              return '✅ Available';
+            };
+            
+            // Create processors section content
+            const processorsSection = `### 🚀 Processor Services (${{ inputs.region }})
+            ${skipBuild ? 
+              `All processor services are ready for PR #${prNumber} - no rebuilds needed!` : 
+              `Processor services updated for PR #${prNumber}:`
+            }
+
+            - **Lazy Lagoon**: ${lazyLagoonUrl || 'Not available'} ${getServiceStatus('lazy-lagoon', lazyLagoonUrl)}
+            - **XLSX Processor**: ${xlsxProcessorUrl || 'Not available'} ${getServiceStatus('xlsx-processor', xlsxProcessorUrl)}
+            - **Restructured**: ${restructuredUrl || 'Not available'} ${getServiceStatus('restructured', restructuredUrl)}
+            - **Steganography**: ${steganographyUrl || 'Not available'} ${getServiceStatus('steganography', steganographyUrl)}
+
+            ${!skipBuild && servicesToBuild ? `**Build Summary**: ${servicesToBuild.split(' ').join(', ') || 'None'} rebuilt, ${existingServices.split(' ').join(', ') || 'None'} reused` : skipBuild ? `**Status**: All services reused (up to date)` : ''}`;
+            
+            // Shared comment identifier and template
+            const commentIdentifier = '<!-- preview-environments-comment -->';
+            const processorsMarker = '<!-- PROCESSORS_SECTION -->';
+            const hasuraMarker = '<!-- HASURA_SECTION -->';
+            const vercelMarker = '<!-- VERCEL_SECTION -->';
+            
+            // Find existing shared comment
+            const comments = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+            });
+            
+            const sharedComment = comments.data.find(comment => 
+              comment.body && comment.body.includes(commentIdentifier)
+            );
+            
+            if (sharedComment) {
+              // Update processors section in existing comment
+              let updatedBody = sharedComment.body;
+              
+              // Replace or add processors section
+              const processorsRegex = new RegExp(`${processorsMarker}[\\s\\S]*?(?=---|$)`, 'g');
+              if (updatedBody.includes(processorsMarker)) {
+                updatedBody = updatedBody.replace(processorsRegex, `${processorsMarker}\n${processorsSection}\n\n`);
+              } else {
+                // Insert processors section after the header
+                updatedBody = updatedBody.replace(commentIdentifier, `${commentIdentifier}\n\n${processorsMarker}\n${processorsSection}\n\n---\n\n`);
+              }
+              
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: sharedComment.id,
+                body: updatedBody,
+              });
+              console.log(`Updated processors section in shared preview comment (ID: ${sharedComment.id})`);
+            } else {
+              // Create new shared comment with processors section
+              const newCommentBody = `${commentIdentifier}
+              ## 🌟 Preview Environments for PR #${prNumber}
+
+              ${processorsMarker}
+              ${processorsSection}
+
+              ---
+              *Preview environments will be automatically cleaned up when the PR is closed.*`;
+              
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: prNumber,
+                body: newCommentBody,
+              });
+              console.log('Created new shared preview comment with processors section');
+            }
+  

@@ -1,0 +1,404 @@
+name: Deploy Hasura Preview
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        required: true
+        type: string
+    outputs:
+      console_url:
+        description: "Hasura Console URL"
+        value: ${{ jobs.deploy-hasura.outputs.console_url }}
+      graphql_endpoint:
+        description: "Hasura GraphQL Endpoint"
+        value: ${{ jobs.deploy-hasura.outputs.graphql_endpoint }}
+      websocket_endpoint:
+        description: "Hasura WebSocket Endpoint"
+        value: ${{ jobs.deploy-hasura.outputs.websocket_endpoint }}
+      admin_secret:
+        description: "Hasura Admin Secret"
+        value: ${{ jobs.deploy-hasura.outputs.admin_secret }}
+      project_exists:
+        description: "Whether the project already existed"
+        value: ${{ jobs.deploy-hasura.outputs.project_exists }}
+
+jobs:
+  deploy-hasura:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+      issues: write
+    outputs:
+      console_url: ${{ env.HASURA_CONSOLE_URL }}
+      graphql_endpoint: ${{ env.HASURA_GRAPHQL_ENDPOINT }}
+      websocket_endpoint: ${{ env.HASURA_WS_GRAPHQL_ENDPOINT }}
+      admin_secret: ${{ env.HASURA_ADMIN_SECRET }}
+      project_exists: ${{ env.PROJECT_EXISTS }}
+    steps:  
+      - uses: neondatabase/create-branch-action@v6
+        id: create-neon-branch
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch_name: preview/pr-${{ inputs.pr_number }}
+          role: neondb_owner
+          api_key: ${{ secrets.NEON_API_KEY }}
+      
+      - name: Check if Hasura project exists
+        run: |
+          PROJECT_NAME="intlabs-pr${{ inputs.pr_number }}"
+          echo "Checking for existing project: $PROJECT_NAME"
+          
+          # Query existing projects
+          PROJECTS_RESPONSE=$(curl -X POST https://data.pro.hasura.io/v1/graphql \
+            -H "Authorization: pat ${{ secrets.HASURA_CLOUD_ACCESS_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "query": "query { projects { id name endpoint tenant { id } } }"
+            }')
+          
+          echo "Projects response: $PROJECTS_RESPONSE"
+          
+          # Check if project exists
+          PROJECT_ID=$(echo $PROJECTS_RESPONSE | jq -r --arg name "$PROJECT_NAME" '.data.projects[] | select(.name == $name) | .id')
+          TENANT_ID=$(echo $PROJECTS_RESPONSE | jq -r --arg name "$PROJECT_NAME" '.data.projects[] | select(.name == $name) | .tenant.id')
+          PROJECT_ENDPOINT=$(echo $PROJECTS_RESPONSE | jq -r --arg name "$PROJECT_NAME" '.data.projects[] | select(.name == $name) | .endpoint')
+          
+          if [ "$PROJECT_ID" != "null" ] && [ -n "$PROJECT_ID" ]; then
+            echo "PROJECT_EXISTS=true" >> $GITHUB_ENV
+            echo "PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
+            echo "TENANT_ID=$TENANT_ID" >> $GITHUB_ENV
+            echo "PROJECT_ENDPOINT=$PROJECT_ENDPOINT" >> $GITHUB_ENV
+            echo "✓ Found existing project: $PROJECT_NAME (ID: $PROJECT_ID, Tenant: $TENANT_ID, Endpoint: $PROJECT_ENDPOINT)"
+          else
+            echo "PROJECT_EXISTS=false" >> $GITHUB_ENV
+            echo "⚠ Project $PROJECT_NAME not found, will create new one"
+          fi
+      - name: Create Hasura project if not exists
+        if: env.PROJECT_EXISTS != 'true'
+        run: |
+          PROJECT_NAME="intlabs-pr${{ inputs.pr_number }}"
+          echo "Creating new Hasura project: $PROJECT_NAME"
+          
+          # Create new tenant/project
+          CREATE_RESPONSE=$(curl -X POST https://data.pro.hasura.io/v1/graphql \
+            -H "Authorization: pat ${{ secrets.HASURA_CLOUD_ACCESS_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "query": "mutation createProject($cloud: String!, $region: String!, $envs: [UpdateEnvsObject!]!) { createTenant(cloud: $cloud, region: $region, envs: $envs) { id name } }",
+              "variables": {
+                "cloud": "aws",
+                "region": "us-east-1",
+                "envs": [
+                  {
+                    "key": "HASURA_GRAPHQL_CORS_DOMAIN",
+                    "value": "*"
+                  },
+                  {
+                    "key": "PG_DATABASE_URL",
+                    "value": "${{ steps.create-neon-branch.outputs.db_url }}"
+                  },
+                  {
+                    "key": "HASURA_GRAPHQL_JWT_SECRET",
+                    "value": "{\"jwk_url\":\"https://test.stytch.com/v1/b2b/sessions/jwks/project-test-b1b93ca8-3bef-44c6-b86d-392673da25f9\"}"
+                  }
+                ]
+              }
+            }')
+          
+          echo "Create response: $CREATE_RESPONSE"
+          
+          # Extract tenant and project details
+          TENANT_ID=$(echo $CREATE_RESPONSE | jq -r '.data.createTenant.id')
+
+          SETNAME_RESPONSE=$(curl -X POST https://data.pro.hasura.io/v1/graphql \
+            -H "Authorization: pat ${{ secrets.HASURA_CLOUD_ACCESS_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "query": "mutation updateProjectName($name: String!, $tenantId: uuid!) { updateTenantName(name: $name, tenantId: $tenantId) { tenant { project { id, endpoint } } } }",
+              "variables": {
+                "name": "'$PROJECT_NAME'",
+                "tenantId": "'$TENANT_ID'"
+              }
+            }')
+          
+          echo "Set name response: $SETNAME_RESPONSE"
+          
+          PROJECT_ID=$(echo $SETNAME_RESPONSE | jq -r '.data.updateTenantName.tenant.project.id')
+          PROJECT_ENDPOINT=$(echo $SETNAME_RESPONSE | jq -r '.data.updateTenantName.tenant.project.endpoint')
+          
+          if [ "$TENANT_ID" != "null" ] && [ -n "$TENANT_ID" ]; then
+            echo "TENANT_ID=$TENANT_ID" >> $GITHUB_ENV
+            echo "PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
+            echo "PROJECT_ENDPOINT=$PROJECT_ENDPOINT" >> $GITHUB_ENV
+            echo "✓ Successfully created project: $PROJECT_NAME (ID: $PROJECT_ID, Tenant: $TENANT_ID)"
+          else
+            echo "✗ Failed to create project"
+            echo $CREATE_RESPONSE
+            exit 1
+          fi       
+      - name: Get project access details
+        run: |
+          echo "Getting access details for project: ${PROJECT_ID}"
+          # Get environment variables including admin secret
+          TENANT_ENV_RESPONSE=$(curl -X POST https://data.pro.hasura.io/v1/graphql \
+            -H "Authorization: pat ${{ secrets.HASURA_CLOUD_ACCESS_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "query": "query getTenantENV($tenantId: uuid!) { getTenantEnv(tenantId: $tenantId) { hash envVars } }",
+              "variables": {
+                "tenantId": "'$TENANT_ID'"
+              }
+            }')
+          
+          echo "Tenant env response: $TENANT_ENV_RESPONSE"
+          
+          # Extract admin secret from envVars
+          ADMIN_SECRET=$(echo $TENANT_ENV_RESPONSE | jq -r '.data.getTenantEnv.envVars.HASURA_GRAPHQL_ADMIN_SECRET')
+          
+          # Set environment variables
+          echo "HASURA_GRAPHQL_ENDPOINT=$PROJECT_ENDPOINT/v1/graphql" >> $GITHUB_ENV
+          echo "HASURA_WS_GRAPHQL_ENDPOINT=$(echo $PROJECT_ENDPOINT | sed 's|^https://|wss://|')/v1/graphql" >> $GITHUB_ENV
+          echo "HASURA_ADMIN_SECRET=$ADMIN_SECRET" >> $GITHUB_ENV
+          echo "HASURA_CONSOLE_URL=${PROJECT_ENDPOINT%/v1/graphql}/console" >> $GITHUB_ENV
+          
+          echo "✓ Retrieved project access details:"
+          echo "  Endpoint: $PROJECT_ENDPOINT"
+          echo "  WebSocket Endpoint: $PROJECT_ENDPOINT"
+          echo "  Console: ${PROJECT_ENDPOINT%/v1/graphql}/console"
+
+      - name: Install Hasura CLI
+        run: |
+          echo "Installing Hasura CLI..."
+          curl -L https://github.com/hasura/graphql-engine/releases/latest/download/cli-hasura-linux-amd64 -o hasura
+          chmod +x hasura
+          sudo mv hasura /usr/local/bin/
+          hasura version
+
+      - name: Wait for Hasura to be ready
+        run: |
+          echo "Waiting for Hasura instance to be ready..."
+          ENDPOINT="${HASURA_GRAPHQL_ENDPOINT}"
+          ADMIN_SECRET="${HASURA_ADMIN_SECRET}"
+          
+          # Wait up to 5 minutes for Hasura to be ready
+          for i in {1..30}; do
+            echo "Attempt $i: Testing connection to $ENDPOINT"
+            
+            # Test connection with a simple introspection query
+            RESPONSE=$(curl -s -X POST "$ENDPOINT" \
+              -H "x-hasura-admin-secret: $ADMIN_SECRET" \
+              -H "Content-Type: application/json" \
+              -d '{"query": "{ __schema { queryType { name } } }"}' || echo "failed")
+            
+            if echo "$RESPONSE" | grep -q "queryType"; then
+              echo "✓ Hasura is ready!"
+              break
+            else
+              echo "⏳ Hasura not ready yet, waiting 10 seconds..."
+              sleep 10
+            fi
+            
+            if [ $i -eq 30 ]; then
+              echo "✗ Timeout waiting for Hasura to be ready"
+              exit 1
+            fi
+          done
+
+      - name: Checkout repository for migrations
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Need full history to detect new migrations
+
+      - name: Apply migrations from scratch
+        if: env.PROJECT_EXISTS != 'true'
+        run: |
+          ## This step has to be done for new projects because hasura tracks migrations in the metadata database 
+          ## and we use a branch of the main deployment for the database. We first need to mark the migrations already
+          ## applied to the database so that we don't apply them again.
+
+          echo "Comparing against base ref: 'main'"
+          
+          # Get list of migration directories that are new or modified in this PR
+          NEW_MIGRATIONS=$(git diff --name-only origin/main...HEAD -- hasura/origin-hasura/migrations/default/ | \
+            grep -E "^hasura/origin-hasura/migrations/default/[0-9]+_" | \
+            sed 's|hasura/origin-hasura/migrations/default/||' | \
+            sed 's|/.*||' | \
+            sort -u || echo "")
+          
+          # Get all existing migrations to find the latest one NOT in the PR
+          ALL_MIGRATIONS=$(ls -1 hasura/origin-hasura/migrations/default/ | grep -E "^[0-9]+_" | sort)
+          
+          # Create separate lists for production and new migrations
+          PROD_MIGRATIONS=""
+          while IFS= read -r migration; do
+            if [ -z "$NEW_MIGRATIONS" ] || ! echo "$NEW_MIGRATIONS" | grep -q "^$migration$"; then
+              if [ -n "$PROD_MIGRATIONS" ]; then
+                PROD_MIGRATIONS="$PROD_MIGRATIONS|$migration"
+              else
+                PROD_MIGRATIONS="$migration"
+              fi
+            fi
+          done <<< "$ALL_MIGRATIONS"
+          
+          # Find the latest production migration for reference
+          LATEST_PROD_MIGRATION=""
+          if [ -n "$PROD_MIGRATIONS" ]; then
+            LATEST_PROD_MIGRATION=$(echo "$PROD_MIGRATIONS" | tr '|' '\n' | tail -1)
+            LATEST_PROD_TIMESTAMP=$(echo "$LATEST_PROD_MIGRATION" | sed 's/_.*$//')
+            echo "LATEST_PROD_MIGRATION=$LATEST_PROD_MIGRATION" >> $GITHUB_ENV
+            echo "LATEST_PROD_TIMESTAMP=$LATEST_PROD_TIMESTAMP" >> $GITHUB_ENV
+            echo "Latest production migration: $LATEST_PROD_MIGRATION (timestamp: $LATEST_PROD_TIMESTAMP)"
+          else
+            echo "No existing production migrations found"
+          fi
+          
+          # Store migration lists in environment (pipe-separated for easier parsing)
+          if [ -n "$PROD_MIGRATIONS" ]; then
+            echo "PROD_MIGRATIONS<<EOF" >> $GITHUB_ENV
+            echo "$PROD_MIGRATIONS" >> $GITHUB_ENV
+            echo "EOF" >> $GITHUB_ENV
+            echo "Production migrations: $(echo "$PROD_MIGRATIONS" | tr '|' ' ')"
+          fi
+          
+          if [ -n "$NEW_MIGRATIONS" ]; then
+            echo "NEW_MIGRATIONS<<EOF" >> $GITHUB_ENV
+            echo "$NEW_MIGRATIONS" >> $GITHUB_ENV
+            echo "EOF" >> $GITHUB_ENV
+            echo "New migrations in PR: $NEW_MIGRATIONS"
+          else
+            echo "No new migrations found in this PR"
+          fi
+
+          cd hasura/origin-hasura
+          
+          echo "Configuring Hasura CLI for $PROJECT_ENDPOINT"   
+
+          echo "Applying metadata..."
+          hasura metadata apply --skip-update-check --endpoint "$PROJECT_ENDPOINT" --admin-secret "$HASURA_ADMIN_SECRET"
+
+          # Mark each production migration as already applied (skip execution)
+          if [ -n "$PROD_MIGRATIONS" ]; then
+            echo "Marking production migrations as already applied..."
+            # Split on pipe delimiter and properly quote each migration
+            IFS='|' read -ra MIGRATION_ARRAY <<< "$PROD_MIGRATIONS"
+            for migration in "${MIGRATION_ARRAY[@]}"; do
+              echo "Marking migration '$migration' as applied (skip execution)"
+              MIGRATION_VERSION=$(echo "$migration" | sed 's/_.*$//')
+              hasura migrate apply --version "$MIGRATION_VERSION" --skip-execution --database-name default --endpoint "$PROJECT_ENDPOINT" --admin-secret "$HASURA_ADMIN_SECRET" --skip-update-check
+            done
+          fi
+
+          # Apply all new migrations at once (with execution)
+          if [ -n "$NEW_MIGRATIONS" ]; then
+            echo "Applying all new migrations with execution..."
+            hasura migrate apply --database-name default --endpoint "$PROJECT_ENDPOINT" --admin-secret "$HASURA_ADMIN_SECRET" --skip-update-check
+          fi
+
+          # Reload metadata to ensure everything is in sync
+          echo "Reloading metadata..."
+          hasura metadata reload --skip-update-check --endpoint "$PROJECT_ENDPOINT" --admin-secret "$HASURA_ADMIN_SECRET"
+
+      - name: Apply Hasura migrations and metadata
+        if: env.PROJECT_EXISTS == 'true'
+        run: |
+          cd hasura/origin-hasura
+          
+          echo "Configuring Hasura CLI.. for $PROJECT_ENDPOINT"   
+          
+          echo "Applying metadata..."
+          hasura metadata apply --skip-update-check --endpoint "$PROJECT_ENDPOINT" --admin-secret "$HASURA_ADMIN_SECRET"
+          
+          # Apply all new migrations (including any new ones from the PR)
+          echo "Applying all migrations..."
+          hasura migrate apply --database-name default --endpoint "$PROJECT_ENDPOINT" --admin-secret "$HASURA_ADMIN_SECRET" --skip-update-check
+          
+          # Reload metadata to ensure everything is in sync
+          echo "Reloading metadata..."
+          hasura metadata reload --endpoint "$PROJECT_ENDPOINT" --admin-secret "$HASURA_ADMIN_SECRET" --skip-update-check 
+          
+          echo "✓ Successfully applied migrations and metadata"
+      
+      - name: Update shared preview comment with Hasura info
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = context.issue.number;
+            const projectExists = process.env.PROJECT_EXISTS === 'true';
+            const consoleUrl = process.env.HASURA_CONSOLE_URL;
+            const graphqlEndpoint = process.env.HASURA_GRAPHQL_ENDPOINT;
+            const websocketEndpoint = process.env.HASURA_WS_GRAPHQL_ENDPOINT;
+            
+            const statusEmoji = projectExists ? '♻️' : '🆕';
+            const statusText = projectExists ? 'Using existing project' : 'Created new project';
+            
+            // Create Hasura section content
+            const hasuraSection = `### ${statusEmoji} Hasura Preview App
+            **Status**: ${statusText} for PR #${prNumber}
+
+            - **Console**: ${consoleUrl || 'Not available'}
+            - **GraphQL Endpoint**: ${graphqlEndpoint || 'Not available'}
+            - **WebSocket Endpoint**: ${websocketEndpoint || 'Not available'}
+            - **Project Name**: \`intlabs-pr${prNumber}\`
+            - **Branch**: \`${{ github.head_ref }}\`
+            - **Directory**: \`hasura/origin-hasura\`
+            `;
+            
+            // Shared comment identifier and markers
+            const commentIdentifier = '<!-- preview-environments-comment -->';
+            const processorsMarker = '<!-- PROCESSORS_SECTION -->';
+            const hasuraMarker = '<!-- HASURA_SECTION -->';
+            const vercelMarker = '<!-- VERCEL_SECTION -->';
+            
+            // Find existing shared comment
+            const comments = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+            });
+            
+            const sharedComment = comments.data.find(comment => 
+              comment.body && comment.body.includes(commentIdentifier)
+            );
+            
+            if (sharedComment) {
+              // Update Hasura section in existing comment
+              let updatedBody = sharedComment.body;
+              
+              // Replace or add Hasura section
+              const hasuraRegex = new RegExp(`${hasuraMarker}[\\s\\S]*?(?=---|$)`, 'g');
+              if (updatedBody.includes(hasuraMarker)) {
+                updatedBody = updatedBody.replace(hasuraRegex, `${hasuraMarker}\n${hasuraSection}\n\n`);
+              } else {
+                // Insert after header
+                updatedBody = updatedBody.replace(commentIdentifier, `${commentIdentifier}\n\n${hasuraMarker}\n${hasuraSection}\n\n---\n\n`);
+              }
+              
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: sharedComment.id,
+                body: updatedBody,
+              });
+              console.log(`Updated Hasura section in shared preview comment (ID: ${sharedComment.id})`);
+            } else {
+              // Create new shared comment with Hasura section
+              const newCommentBody = `${commentIdentifier}
+              ## 🌟 Preview Environments for PR #${prNumber}
+
+              ${hasuraMarker}
+              ${hasuraSection}
+
+              ---
+              *Preview environments will be automatically cleaned up when the PR is closed.*`;
+              
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: prNumber,
+                body: newCommentBody,
+              });
+              console.log('Created new shared preview comment with Hasura section');
+            }

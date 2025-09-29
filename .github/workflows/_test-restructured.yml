@@ -1,0 +1,31 @@
+name: (Test) Test Restructured
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+
+jobs: 
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./restructured
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: |
+             ./restructured/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Test with the Python CLI
+        run: python -m pytest tests -v

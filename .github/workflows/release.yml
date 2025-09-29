@@ -1,0 +1,30 @@
+name: Create Release Images
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Docker image tag"
+        required: true
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+
+jobs:
+  build-lazy-lagoon:
+    name: Lazy Lagoon
+    uses: ./.github/workflows/_docker-lazy-lagoon.yml
+    with:
+      tag: ${{ github.event.inputs.tag }}
+
+  build-xlsx-processor:
+    name: XLSX Processor
+    uses: ./.github/workflows/_docker-xlsx-processor.yml
+    with:
+      tag: ${{ github.event.inputs.tag }}
+
+  build-restructured:
+    name: Restructured
+    uses: ./.github/workflows/_docker-restructured.yml
+    with:
+      tag: ${{ github.event.inputs.tag }}

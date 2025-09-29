@@ -1,0 +1,32 @@
+name: (Test) Build & Test XLSX Processor
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./xlsx-processor
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache-dependency-path: ./xlsx-processor/go.sum
+
+      - name: Install dependencies
+        run: go mod tidy
+
+      - name: Build
+        run: go build -v ./cmd/server
+
+      - name: Test with the Go CLI
+        run: go test ./...
+

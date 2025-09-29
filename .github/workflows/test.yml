@@ -1,0 +1,85 @@
+name: Test & Lint
+
+on:
+  workflow_dispatch
+  # push:
+  #   branches:
+  #   - main
+  # pull_request:
+  #   types:
+  #   - opened
+  #   - synchronize
+
+jobs:
+  detect-changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    outputs:
+      app_changed: ${{ steps.changes.outputs.app }}
+      lazy_lagoon_changed: ${{ steps.changes.outputs.lazy_lagoon }}
+      restructured_changed: ${{ steps.changes.outputs.restructured }}
+      xlsx_processor_changed: ${{ steps.changes.outputs.xlsx_processor }}
+      is_main_branch: ${{ steps.branch-check.outputs.is-main }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check if main branch
+        id: branch-check
+        run: |
+          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            echo "is-main=true" >> $GITHUB_OUTPUT
+          else
+            echo "is-main=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Detect changes
+        id: changes
+        run: |
+          # Get the target branch for comparison
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            TARGET_BRANCH="origin/${{ github.event.pull_request.base.ref }}"
+          else
+            TARGET_BRANCH="HEAD~1"
+          fi
+
+          # Function to check if a folder has changes
+          check_folder_changes() {
+            local folder=$1
+            if git diff --quiet $TARGET_BRANCH HEAD -- $folder/; then
+              echo "false"
+            else
+              echo "true"
+            fi
+          }
+
+          # Check each folder for changes
+          echo "app=$(check_folder_changes app)" >> $GITHUB_OUTPUT
+          echo "lazy_lagoon=$(check_folder_changes lazy-lagoon)" >> $GITHUB_OUTPUT
+          echo "restructured=$(check_folder_changes restructured)" >> $GITHUB_OUTPUT
+          echo "xlsx_processor=$(check_folder_changes xlsx-processor)" >> $GITHUB_OUTPUT
+
+  test-app:
+    name: App - Lint & Test
+    needs: detect-changes
+    if: needs.detect-changes.outputs.is_main_branch == 'true' || needs.detect-changes.outputs.app_changed == 'true'
+    uses: ./.github/workflows/_test-app.yml
+
+  test-lazy-lagoon:
+    name: Lazy Lagoon - Build & Test
+    needs: detect-changes
+    if: needs.detect-changes.outputs.is_main_branch == 'true' || needs.detect-changes.outputs.lazy_lagoon_changed == 'true'
+    uses: ./.github/workflows/_test-lazy-lagoon.yml
+
+  test-restructured:
+    name: Restructured - Lint & Test
+    needs: detect-changes
+    if: needs.detect-changes.outputs.is_main_branch == 'true' || needs.detect-changes.outputs.restructured_changed == 'true'
+    uses: ./.github/workflows/_test-restructured.yml
+
+  test-xlsx-processor:
+    name: XLSX Processor - Build & Test
+    needs: detect-changes
+    if: needs.detect-changes.outputs.is_main_branch == 'true' || needs.detect-changes.outputs.xlsx_processor_changed == 'true'
+    uses: ./.github/workflows/_test-xlsx-processor.yml
