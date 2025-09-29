@@ -1,0 +1,18 @@
+table:
+  name: group
+  schema: origin
+array_relationships:
+  - name: group__shares
+    using:
+      foreign_key_constraint_on:
+        column: group_id
+        table:
+          name: group__share
+          schema: origin
+  - name: user__groups
+    using:
+      foreign_key_constraint_on:
+        column: group_id
+        table:
+          name: user__group
+          schema: origin

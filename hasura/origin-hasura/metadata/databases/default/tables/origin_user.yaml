@@ -1,0 +1,78 @@
+table:
+  name: user
+  schema: origin
+array_relationships:
+  - name: sources
+    using:
+      foreign_key_constraint_on:
+        column: owner_id
+        table:
+          name: source
+          schema: origin
+  - name: user__groups
+    using:
+      foreign_key_constraint_on:
+        column: user_id
+        table:
+          name: user__group
+          schema: origin
+  - name: user__organizations
+    using:
+      foreign_key_constraint_on:
+        column: user_id
+        table:
+          name: user__organization
+          schema: origin
+  - name: user__roles
+    using:
+      foreign_key_constraint_on:
+        column: user_id
+        table:
+          name: user__role
+          schema: origin
+  - name: user__shares
+    using:
+      foreign_key_constraint_on:
+        column: user_id
+        table:
+          name: user__share
+          schema: origin
+insert_permissions:
+  - role: nextjs
+    permission:
+      check: {}
+      columns:
+        - email
+        - name
+        - created_at
+        - updated_at
+        - id
+    comment: ""
+select_permissions:
+  - role: nextjs
+    permission:
+      columns:
+        - email
+        - name
+        - created_at
+        - updated_at
+        - id
+      filter: {}
+    comment: ""
+update_permissions:
+  - role: nextjs
+    permission:
+      columns:
+        - email
+        - name
+        - created_at
+        - updated_at
+        - id
+      filter: {}
+      check: {}
+    comment: ""
+delete_permissions:
+  - role: nextjs
+    permission:
+      filter: {}
+    comment: ""

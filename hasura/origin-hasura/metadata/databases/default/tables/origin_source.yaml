@@ -1,0 +1,18 @@
+table:
+  name: source
+  schema: origin
+object_relationships:
+  - name: credential
+    using:
+      foreign_key_constraint_on: credential_id
+  - name: owner
+    using:
+      foreign_key_constraint_on: owner_id
+array_relationships:
+  - name: shares
+    using:
+      foreign_key_constraint_on:
+        column: source_id
+        table:
+          name: share
+          schema: origin

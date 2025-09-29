@@ -1,0 +1,11 @@
+table:
+  name: role
+  schema: origin
+array_relationships:
+  - name: user__roles
+    using:
+      foreign_key_constraint_on:
+        column: role_id
+        table:
+          name: user__role
+          schema: origin

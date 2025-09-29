@@ -1,0 +1,30 @@
+subscription SourceSubscription($sourceId: uuid!) {
+  origin_source(where: { id: { _eq: $sourceId } }) {
+    ...Source
+  }
+}
+
+subscription ShareSubscription($shareId: uuid!) {
+  origin_share_by_pk(id: $shareId) {
+    ...Share
+  }
+}
+
+subscription UserSubscription($email: String!) {
+  origin_user(where: { email: { _eq: $email } }) {
+    ...User
+  }
+}
+
+subscription RoleSubscription {
+  origin_role {
+    id
+    name
+  }
+}
+
+subscription PolicySubscription {
+  origin_policy {
+    ...Policy
+  }
+}

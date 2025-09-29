@@ -1,0 +1,326 @@
+mutation UpsertUser($email: String!, $name: String) {
+  insert_origin_user_one(
+    object: { email: $email, name: $name }
+    on_conflict: { constraint: user_email_key, update_columns: [name] }
+  ) {
+    ...User
+  }
+}
+
+mutation UpsertUserWithOrganization(
+  $userEmail: String!
+  $userName: String
+  $userExternalAuthId: String
+  $organizationExternalAuthId: String!
+  $organizationSlug: String
+  $organizationName: String
+) {
+  insert_origin_user_one(
+    object: {
+      email: $userEmail
+      name: $userName
+      user__organizations: {
+        data: [
+          {
+            external_auth_id: $userExternalAuthId
+            organization: {
+              data: {
+                name: $organizationName
+                external_auth_id: $organizationExternalAuthId
+                slug: $organizationSlug
+              }
+              on_conflict: {
+                constraint: organization_external_auth_id_key
+                update_columns: [name, slug, updated_at]
+              }
+            }
+          }
+        ]
+        on_conflict: {
+          constraint: user__organization_organization_id_user_id_key
+          update_columns: []
+        }
+      }
+    }
+    on_conflict: {
+      constraint: user_email_key
+      update_columns: [name, updated_at]
+    }
+  ) {
+    id
+    email
+    name
+    created_at
+    updated_at
+    user__organizations {
+      id
+      external_auth_id
+      created_at
+      organization {
+        id
+        name
+        external_auth_id
+        slug
+        created_at
+        updated_at
+      }
+    }
+  }
+}
+
+mutation UnlinkUserFromOrganizationWithAuthId($userExternalAuthId: String!) {
+  delete_origin_user__organization(
+    where: { external_auth_id: { _eq: $userExternalAuthId } }
+  ) {
+    returning {
+      user {
+        id
+        user__organizations_aggregate {
+          aggregate {
+            count
+          }
+        }
+      }
+    }
+  }
+}
+
+mutation DeleteUsers($userIds: [uuid!]!) {
+  delete_origin_user(where: { id: { _in: $userIds } }) {
+    affected_rows
+  }
+}
+
+mutation UpsertOrganization(
+  $organizationExternalAuthId: String!
+  $organizationSlug: String!
+  $organizationName: String!
+) {
+  insert_origin_organization_one(
+    object: {
+      external_auth_id: $organizationExternalAuthId
+      slug: $organizationSlug
+      name: $organizationName
+    }
+    on_conflict: {
+      constraint: organization_external_auth_id_key
+      update_columns: [slug, name, updated_at]
+    }
+  ) {
+    ...Organization
+  }
+}
+
+mutation DeleteOrganizationWithAuthId($organizationExternalAuthId: String!) {
+  delete_origin_organization(
+    where: { external_auth_id: { _eq: $organizationExternalAuthId } }
+  ) {
+    affected_rows
+  }
+}
+
+mutation DeleteSource($id: uuid!) {
+  delete_origin_source_by_pk(id: $id) {
+    id
+    name
+  }
+}
+
+mutation UpsertSource($object: origin_source_insert_input!) {
+  insert_origin_source_one(
+    object: $object
+    on_conflict: {
+      constraint: source_pkey
+      update_columns: [
+        name
+        type
+        description
+        size
+        location
+        credential_id
+        storage_connection_info
+      ]
+    }
+  ) {
+    ...Source
+  }
+}
+
+mutation UpsertUserShares($objects: [origin_user__share_insert_input!]!) {
+  insert_origin_user__share(
+    objects: $objects
+    on_conflict: {
+      constraint: user__share_share_id_user_id_key
+      update_columns: [updated_at]
+    }
+  ) {
+    affected_rows
+  }
+}
+
+mutation InsertShare($share: origin_share_insert_input!) {
+  insert_origin_share_one(
+    object: $share
+    on_conflict: { constraint: share_pkey, update_columns: [] }
+  ) {
+    ...Share
+  }
+}
+
+mutation UpdateShare(
+  $id: uuid!
+  $name: String
+  $location: jsonb
+  $transform_config: jsonb!
+  $recipient_users: [origin_user__share_insert_input!]!
+  $recipient_groups: [origin_group__share_insert_input!]!
+  $recipient_user_id_whitelist: [uuid!]!
+  $recipient_group_id_whitelist: [uuid!]!
+) {
+  update_origin_share_by_pk(
+    pk_columns: { id: $id }
+    _set: {
+      name: $name
+      location: $location
+      transform_config: $transform_config
+    }
+  ) {
+    ...Share
+  }
+
+  insert_user_recipients: insert_origin_user__share(
+    objects: $recipient_users
+    on_conflict: {
+      constraint: user__share_share_id_user_id_key
+      update_columns: [updated_at]
+    }
+  ) {
+    affected_rows
+  }
+
+  insert_group_recipients: insert_origin_group__share(
+    objects: $recipient_groups
+    on_conflict: {
+      constraint: group__share_group_id_share_id_key
+      update_columns: [updated_at]
+    }
+  ) {
+    affected_rows
+  }
+
+  delete_invalid_user_recipients: delete_origin_user__share(
+    where: {
+      share_id: { _eq: $id }
+      user_id: { _nin: $recipient_user_id_whitelist }
+    }
+  ) {
+    affected_rows
+  }
+
+  delete_invalid_group_recipients: delete_origin_group__share(
+    where: {
+      share_id: { _eq: $id }
+      group_id: { _nin: $recipient_group_id_whitelist }
+    }
+  ) {
+    affected_rows
+  }
+}
+
+mutation UpsertCredential($credential: origin_credential_insert_input!) {
+  insert_origin_credential_one(
+    object: $credential
+    on_conflict: {
+      constraint: credential_pkey
+      update_columns: [name, description, resources, secrets]
+    }
+  ) {
+    ...Credential
+  }
+}
+
+mutation DeleteCredential($id: uuid!) {
+  delete_origin_credential_by_pk(id: $id) {
+    id
+  }
+}
+
+mutation CreateSnapshot($snapshot: origin_snapshot_insert_input!) {
+  insert_origin_snapshot_one(
+    object: $snapshot
+    on_conflict: { constraint: snapshot_pkey, update_columns: [] }
+  ) {
+    ...Snapshot
+  }
+}
+
+mutation SetSnapshotStorageConnectionInfo(
+  $snapshotId: uuid!
+  $storageConnectionInfo: jsonb!
+) {
+  update_origin_snapshot_by_pk(
+    pk_columns: { id: $snapshotId }
+    _set: { storage_connection_info: $storageConnectionInfo }
+  ) {
+    ...Snapshot
+  }
+}
+
+mutation CreateGroup($name: String!, $description: String) {
+  insert_origin_group_one(object: { name: $name, description: $description }) {
+    ...GroupMin
+  }
+}
+
+mutation DeleteGroup($id: uuid!) {
+  delete_origin_group_by_pk(id: $id) {
+    id
+    name
+  }
+}
+
+mutation AddUserToGroup($userId: uuid!, $groupId: uuid!) {
+  insert_origin_user__group_one(
+    object: { user_id: $userId, group_id: $groupId }
+    on_conflict: {
+      constraint: user__group_user_id_group_id_key
+      update_columns: []
+    }
+  ) {
+    user_id
+    group_id
+  }
+}
+
+mutation RemoveUserFromGroup($userId: uuid!, $groupId: uuid!) {
+  delete_origin_user__group(
+    where: { user_id: { _eq: $userId }, group_id: { _eq: $groupId } }
+  ) {
+    affected_rows
+  }
+}
+
+mutation UpsertPolicy($policy: origin_policy_insert_input!) {
+  insert_origin_policy_one(
+    object: $policy
+    on_conflict: { constraint: policy_pkey, update_columns: [] }
+  ) {
+    ...Policy
+  }
+}
+
+mutation UpdatePolicy($id: uuid!, $object: origin_policy_set_input!) {
+  update_origin_policy_by_pk(
+    pk_columns: { id: $id }
+    _set: $object
+  ) {
+    ...Policy
+  }
+}
+
+mutation DeletePolicy($id: uuid!) {
+  delete_origin_policy_by_pk(id: $id) {
+    id
+    name
+  }
+}

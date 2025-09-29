@@ -1,0 +1,29 @@
+table:
+  name: share
+  schema: origin
+object_relationships:
+  - name: source
+    using:
+      foreign_key_constraint_on: source_id
+array_relationships:
+  - name: group__shares
+    using:
+      foreign_key_constraint_on:
+        column: share_id
+        table:
+          name: group__share
+          schema: origin
+  - name: snapshots
+    using:
+      foreign_key_constraint_on:
+        column: share_id
+        table:
+          name: snapshot
+          schema: origin
+  - name: user__shares
+    using:
+      foreign_key_constraint_on:
+        column: share_id
+        table:
+          name: user__share
+          schema: origin

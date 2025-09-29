@@ -1,0 +1,10 @@
+table:
+  name: user__share
+  schema: origin
+object_relationships:
+  - name: share
+    using:
+      foreign_key_constraint_on: share_id
+  - name: user
+    using:
+      foreign_key_constraint_on: user_id

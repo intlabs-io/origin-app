@@ -1,0 +1,7 @@
+table:
+  name: snapshot
+  schema: origin
+object_relationships:
+  - name: share
+    using:
+      foreign_key_constraint_on: share_id
