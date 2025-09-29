@@ -1,0 +1,57 @@
+# This file specifies files that are *not* uploaded to Google Cloud
+# using gcloud. It follows the same syntax as .gitignore, with the addition of
+# "#!include" directives (which insert the entries of the given .gitignore-style
+# file at that point).
+#
+# For more information, run:
+#   $ gcloud topic gcloudignore
+#
+.gcloudignore
+# If you would like to upload your .git directory, .gitignore file or files
+# from your .gitignore file, remove the corresponding line
+# below:
+.git
+.gitignore
+
+# Python files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.coverage
+*.egg-info/
+venv/
+env/
+.env
+
+# Development files
+*.log
+*.tmp
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Test files
+test_*.py
+*_test.py
+tests/
+conftest.py
+pytest.ini
+.pytest_cache/
+
+# Documentation
+README.md
+*.md
+
+# Test data
+test.docx
+test.pptx
+test.pdf
+
+# Development requirements
+requirements-test.txt
+Makefile 

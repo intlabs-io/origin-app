@@ -1,0 +1,47 @@
+{
+    "GOOGLE_ID": {
+        "required": true,
+        "default": null,
+        "type": "str"
+    },
+    "GOOGLE_SECRET": {
+        "required": true,
+        "default": null,
+        "type": "str"
+    },
+    "MICROSOFT_ID": {
+        "required": true,
+        "default": null,
+        "type": "str"
+    },
+    "MICROSOFT_SECRET": {
+        "required": true,
+        "default": null,
+        "type": "str"
+    },
+    "MICROSOFT_TENANT": {
+        "required": true,
+        "default": null,
+        "type": "str"
+    },
+    "LOG_LEVEL": {
+        "required": false,
+        "default": "WARNING",
+        "type": "str"
+    },
+    "SENTRY_DSN": {
+        "required": true,
+        "default": null,
+        "type": "str"
+    },
+    "SENTRY_ENVIRONMENT": {
+        "required": true,
+        "default": null,
+        "type": "str"
+    },
+    "GOTENBERG_URL": {
+        "required": true,
+        "default": null,
+        "type": "str"
+    }
+}
