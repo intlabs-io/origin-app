@@ -58,6 +58,25 @@ select_permissions:
         - updated_at
         - id
       filter: {}
+      allow_aggregations: true
+    comment: ""
+  - role: stytch_member
+    permission:
+      columns:
+        - created_at
+        - email
+        - id
+        - name
+        - updated_at
+      filter:
+        _or:
+          - id:
+              _eq: X-Hasura-User-Id
+          - user__organizations:
+              organization:
+                user__organizations:
+                  user_id:
+                    _eq: X-Hasura-User-Id
     comment: ""
 update_permissions:
   - role: nextjs

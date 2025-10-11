@@ -14,9 +14,9 @@ export const JsonPreview = observer(({ share }: { share: StructuredShare }) => {
       style={
         {
           color: 'var(--color-neutral)',
-          '--json-property': 'var(--color-secondary)',
-          '--json-index': 'var(--color-primary)',
-          '--json-number': 'var(--color-primary)',
+          '--json-property': 'var(--color-primary)',
+          '--json-index': 'var(--color-dark-primary)',
+          '--json-number': 'var(--color-dark-primary)',
           '--json-string': 'var(--color-neutral)',
           '--json-boolean': 'var(--color-success)',
           '--json-null': 'var(--color-danger)',

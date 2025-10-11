@@ -2,9 +2,8 @@
 import { NextResponse } from 'next/server';
 
 import { getAuthenticatedClient } from '@/lib/google-auth';
-import { getGraphqlSdk } from '@/lib/graphql';
+import { getM2MGraphqlSdk } from '@/lib/graphql';
 import { JsonValue, ShareFragment, isJsonObject } from '@/lib/graphql/sdk';
-import getStytchClient from '@/lib/stytch/client';
 import getError from '@/lib/utils/getError';
 import { logger } from '@/lib/utils/logger';
 import { StorageType } from '@/types';
@@ -127,22 +126,8 @@ const getRequiredProcessorProps = (
 
 // POST /api/snapshots
 export async function POST(req: Request) {
-  const client = getStytchClient();
-
-  // Get access token for M2M client
-  const tokenResponse = await client.m2m.token({
-    client_id: process.env.STYTCH_M2M_CLIENT_ID!,
-    client_secret: process.env.STYTCH_M2M_CLIENT_SECRET!,
-  });
-
-  if (!tokenResponse.access_token) {
-    return new Response('Failed to get access token for M2M client', {
-      status: 500,
-    });
-  }
-
-  // Get GraphQL SDK with M2M client access token
-  const sdk = getGraphqlSdk('nextjs', tokenResponse.access_token);
+  // Get GraphQL SDK with M2M client
+  const sdk = await getM2MGraphqlSdk();
 
   try {
     const body = await req.json();

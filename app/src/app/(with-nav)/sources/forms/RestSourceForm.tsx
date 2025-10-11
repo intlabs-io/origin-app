@@ -59,7 +59,6 @@ export const RestSourceForm = ({
           type: SourceType.JSON,
           credential_id: formData.credentialId,
           storage_connection_info: { url: formData.url },
-          ...(source?.id ? {} : { owner_id: user.id }),
         },
       });
       toast.success(`Successfully ${source ? 'updated' : 'added'} source.`);

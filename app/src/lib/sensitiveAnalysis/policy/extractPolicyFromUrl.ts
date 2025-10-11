@@ -3,7 +3,7 @@
 import FirecrawlApp from '@mendable/firecrawl-js';
 import { zodToJsonSchema } from 'zod-to-json-schema';
 
-import { getGraphqlSdk } from '../../graphql';
+import { getM2MGraphqlSdk } from '../../graphql';
 import { PolicyExtractResponse, PolicyExtractResultSchema } from './types';
 
 /**
@@ -15,7 +15,7 @@ export async function extractPolicyFromUrl(
   url: string,
   policyId: string,
 ): Promise<PolicyExtractResponse> {
-  const sdk = getGraphqlSdk();
+  const sdk = await getM2MGraphqlSdk();
   try {
     // Basic URL validation
     let parsedUrl: URL;

@@ -26,7 +26,7 @@ export const OriginCheckbox = ({
         onChange={onChange}
         className={cn(
           'relative h-6 w-6',
-          'group block rounded border border-neutral-400 bg-background data-[checked]:bg-secondary',
+          'group block rounded border border-neutral-400 bg-background data-[checked]:bg-primary',
           className,
         )}
       >

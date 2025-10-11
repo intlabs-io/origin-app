@@ -8,3 +8,78 @@ object_relationships:
   - name: share
     using:
       foreign_key_constraint_on: share_id
+insert_permissions:
+  - role: stytch_member
+    permission:
+      check:
+        _and:
+          - group:
+              organization_id:
+                _eq: X-Hasura-Organization-Id
+          - share:
+              _and:
+                - organization_id:
+                    _eq: X-Hasura-Organization-Id
+                - source:
+                    owner_id:
+                      _eq: X-Hasura-User-Id
+      columns:
+        - group_id
+        - id
+        - share_id
+    comment: ""
+select_permissions:
+  - role: nextjs
+    permission:
+      columns:
+        - created_at
+        - updated_at
+        - group_id
+        - id
+        - share_id
+      filter: {}
+      allow_aggregations: true
+    comment: ""
+  - role: stytch_member
+    permission:
+      columns:
+        - created_at
+        - group_id
+        - id
+        - share_id
+        - updated_at
+      filter:
+        _or:
+          - _and:
+              - share:
+                  _and:
+                    - organization_id:
+                        _eq: X-Hasura-Organization-Id
+                    - source:
+                        owner_id:
+                          _eq: X-Hasura-User-Id
+          - group:
+              _and:
+                - organization_id:
+                    _eq: X-Hasura-Organization-Id
+                - user__groups:
+                    user_id:
+                      _eq: X-Hasura-User-Id
+      allow_aggregations: true
+    comment: ""
+delete_permissions:
+  - role: stytch_member
+    permission:
+      filter:
+        _and:
+          - group:
+              organization_id:
+                _eq: X-Hasura-Organization-Id
+          - share:
+              _and:
+                - organization_id:
+                    _eq: X-Hasura-Organization-Id
+                - source:
+                    owner_id:
+                      _eq: X-Hasura-User-Id
+    comment: ""

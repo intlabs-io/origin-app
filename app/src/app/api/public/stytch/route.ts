@@ -1,6 +1,6 @@
 import { Webhook } from 'svix';
 
-import { getGraphqlSdk } from '@/lib/graphql';
+import { getM2MGraphqlSdk } from '@/lib/graphql';
 import getStytchClient from '@/lib/stytch/client';
 
 /**
@@ -50,20 +50,8 @@ export async function POST(request: Request) {
   }) as StytchPayloadMember | StytchPayloadOrganization;
   const { action, object_type } = payload;
 
-  // Get access token for M2M client
-  const tokenResponse = await client.m2m.token({
-    client_id: process.env.STYTCH_M2M_CLIENT_ID!,
-    client_secret: process.env.STYTCH_M2M_CLIENT_SECRET!,
-  });
-
-  if (!tokenResponse.access_token) {
-    return new Response('Failed to get access token for M2M client', {
-      status: 500,
-    });
-  }
-
-  // Get GraphQL SDK with M2M client access token
-  const graphqlSdk = getGraphqlSdk('nextjs', tokenResponse.access_token);
+  // Get GraphQL SDK with M2M client
+  const graphqlSdk = await getM2MGraphqlSdk();
 
   if (object_type === 'member') {
     const {

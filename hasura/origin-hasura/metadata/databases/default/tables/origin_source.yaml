@@ -5,6 +5,9 @@ object_relationships:
   - name: credential
     using:
       foreign_key_constraint_on: credential_id
+  - name: organization
+    using:
+      foreign_key_constraint_on: organization_id
   - name: owner
     using:
       foreign_key_constraint_on: owner_id
@@ -16,3 +19,110 @@ array_relationships:
         table:
           name: share
           schema: origin
+insert_permissions:
+  - role: stytch_member
+    permission:
+      check:
+        _and:
+          - organization_id:
+              _eq: X-Hasura-Organization-Id
+          - owner_id:
+              _eq: X-Hasura-User-Id
+      set:
+        organization_id: x-hasura-Organization-Id
+        owner_id: x-hasura-User-Id
+      columns:
+        - credential_id
+        - description
+        - id
+        - location
+        - name
+        - organization_id
+        - owner_id
+        - size
+        - storage_connection_info
+        - storage_type
+        - type
+    comment: ""
+select_permissions:
+  - role: nextjs
+    permission:
+      columns:
+        - size
+        - location
+        - storage_connection_info
+        - description
+        - name
+        - storage_type
+        - type
+        - created_at
+        - updated_at
+        - credential_id
+        - id
+        - organization_id
+        - owner_id
+      filter: {}
+      allow_aggregations: true
+    comment: ""
+  - role: stytch_member
+    permission:
+      columns:
+        - size
+        - location
+        - storage_connection_info
+        - description
+        - name
+        - storage_type
+        - type
+        - created_at
+        - updated_at
+        - credential_id
+        - id
+        - organization_id
+        - owner_id
+      filter:
+        _and:
+          - organization_id:
+              _eq: X-Hasura-Organization-Id
+          - owner_id:
+              _eq: X-Hasura-User-Id
+      allow_aggregations: true
+    comment: ""
+update_permissions:
+  - role: stytch_member
+    permission:
+      columns:
+        - credential_id
+        - description
+        - location
+        - name
+        - organization_id
+        - owner_id
+        - size
+        - storage_connection_info
+        - storage_type
+        - type
+        - updated_at
+      filter:
+        _and:
+          - organization_id:
+              _eq: X-Hasura-Organization-Id
+          - owner_id:
+              _eq: X-Hasura-User-Id
+      check:
+        _and:
+          - organization_id:
+              _eq: X-Hasura-Organization-Id
+          - owner_id:
+              _eq: X-Hasura-User-Id
+    comment: ""
+delete_permissions:
+  - role: stytch_member
+    permission:
+      filter:
+        _and:
+          - organization_id:
+              _eq: X-Hasura-Organization-Id
+          - owner_id:
+              _eq: X-Hasura-User-Id
+    comment: ""

@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils/cn';
 
 type ButtonStyle =
   | 'primary'
+  | 'dark-primary'
   | 'secondary'
   | 'danger'
   | 'success'
@@ -18,8 +19,8 @@ export const getStylesForButtonType = (
   isTransparent: boolean = false,
 ) => {
   const baseButtonStyles = cn(
-    'Button relative border rounded text-sm transition-colors cursor-pointer', // base styles
-    'flex justify-center items-center py-2 px-3 ', // flex and spacing
+    'Button border-2 relative rounded text-sm font-medium transition-colors cursor-pointer', // base styles
+    'flex justify-center items-center py-1.5 px-2 ', // flex and spacing
   );
 
   let customStyles = '';
@@ -52,27 +53,21 @@ export const getStylesForButtonType = (
   } else {
     // not a circular button, a regular box shaped button
     if (isDisabled) {
-      // common disabled styles
-      customStyles = `cursor-not-allowed pointer-events-none border-${buttonStyle}-disabled`;
-
+      // common disabled styles with 50% transparency
+      customStyles = `cursor-not-allowed pointer-events-none opacity-50 `;
       if (isTransparent) {
-        // disabled and transparent
-        customStyles = `${customStyles} bg-transparent text-${buttonStyle}-disabled`;
+        customStyles = `${customStyles} bg-transparent text-${buttonStyle} dark:text-${buttonStyle}-50 border-${buttonStyle}`;
       } else {
-        // disabled and not transparent
-        customStyles = `${customStyles} bg-${buttonStyle}-disabled text-${buttonStyle}-contrast`;
+        // regular
+        customStyles = `${customStyles} bg-${buttonStyle} text-gray-50 border-${buttonStyle}`;
       }
     } else {
       // transparent
       if (isTransparent) {
-        if (buttonStyle === 'secondary') {
-          customStyles = `bg-transparent text-${buttonStyle} border-${buttonStyle} hover:text-${buttonStyle}-shade dark:text-secondary-transparent dark:border-secondary-transparent`;
-        } else {
-          customStyles = `bg-transparent text-${buttonStyle} border-${buttonStyle} hover:text-${buttonStyle}-shade`;
-        }
+        customStyles = `bg-transparent text-${buttonStyle} dark:text-${buttonStyle}-50 border-${buttonStyle} hover:text-${buttonStyle}-shade hover:border-${buttonStyle}-shade`;
       } else {
         // regular
-        customStyles = `bg-${buttonStyle} text-${buttonStyle}-contrast border-${buttonStyle}-shade hover:bg-${buttonStyle}-shade`;
+        customStyles = `bg-${buttonStyle} text-gray-50 border-${buttonStyle} hover:bg-${buttonStyle}-shade hover:border-${buttonStyle}-shade`;
       }
     }
   }
@@ -161,32 +156,110 @@ export const SmallXButton = (
   );
 };
 
+/* Tailwind requires utility classes to be used in order to generate the classes dynamically */
+/* So sadly we're just generating all the possible classes here for now */
 const CssClasses = () => {
   return (
     <div>
-      {/* Regular button styles */}
-      <button className="bg-primary text-primary-contrast border-primary-shade hover:bg-primary-shade" />
-      <button className="bg-secondary text-secondary-contrast border-secondary-shade hover:bg-secondary-shade" />
-      <button className="bg-danger text-danger-contrast border-danger-shade hover:bg-danger-shade" />
-      <button className="bg-success text-success-contrast border-success-shade hover:bg-success-shade" />
+      {/* Base button styles - used by all buttons */}
+      <button className="Button border-2 relative rounded text-sm font-medium transition-colors cursor-pointer" />
+      <button className="flex justify-center items-center py-1.5 px-2" />
 
-      {/* Transparent button styles */}
-      <button className="bg-transparent text-primary border-primary hover:text-primary-shade" />
-      <button className="bg-transparent text-secondary border-secondary hover:text-secondary-shade" />
-      <button className="bg-transparent text-danger border-danger hover:text-danger-shade" />
-      <button className="bg-transparent text-success border-success hover:text-success-shade" />
+      {/* Regular button styles (enabled, not transparent) */}
+      <button className="bg-primary text-gray-50 border-primary hover:bg-primary-shade hover:border-primary-shade" />
+      <button className="bg-dark-primary text-gray-50 border-dark-primary hover:bg-dark-primary-shade hover:border-dark-primary-shade" />
+      <button className="bg-secondary text-gray-50 border-secondary hover:bg-secondary-shade hover:border-secondary-shade" />
+      <button className="bg-danger text-gray-50 border-danger hover:bg-danger-shade hover:border-danger-shade" />
+      <button className="bg-success text-gray-50 border-success hover:bg-success-shade hover:border-success-shade" />
 
-      {/* Disabled button styles */}
-      <button className="bg-primary-disabled text-primary-contrast border-primary-disabled" />
-      <button className="bg-secondary-disabled text-secondary-contrast border-secondary-disabled" />
-      <button className="bg-danger-disabled text-danger-contrast border-danger-disabled" />
-      <button className="bg-success-disabled text-success-contrast border-success-disabled" />
+      {/* Transparent button styles (enabled, transparent) */}
+      <button className="bg-transparent text-primary dark:text-primary-50 border-primary hover:text-primary-shade hover:border-primary-shade" />
+      <button className="bg-transparent text-dark-primary dark:text-dark-primary-50 border-dark-primary hover:text-dark-primary-shade hover:border-dark-primary-shade" />
+      <button className="bg-transparent text-secondary dark:text-secondary-50 border-secondary hover:text-secondary-shade hover:border-secondary-shade" />
+      <button className="bg-transparent text-danger dark:text-danger-50 border-danger hover:text-danger-shade hover:border-danger-shade" />
+      <button className="bg-transparent text-success dark:text-success-50 border-success hover:text-success-shade hover:border-success-shade" />
 
-      {/* Disabled transparent button styles */}
-      <button className="bg-transparent text-primary-disabled border-primary-disabled" />
-      <button className="bg-transparent text-secondary-disabled border-secondary-disabled" />
-      <button className="bg-transparent text-danger-disabled border-danger-disabled" />
-      <button className="bg-transparent text-success-disabled border-success-disabled" />
+      {/* Disabled button styles (disabled, not transparent) */}
+      <button className="bg-primary text-gray-50 border-primary" />
+      <button className="bg-dark-primary text-gray-50 border-dark-primary" />
+      <button className="bg-secondary text-gray-50 border-secondary" />
+      <button className="bg-danger text-gray-50 border-danger" />
+      <button className="bg-success text-gray-50 border-success" />
+
+      {/* Disabled transparent button styles (disabled, transparent) */}
+      <button className="text-primary dark:text-primary-50 border-primary" />
+      <button className="text-dark-primary dark:text-dark-primary-50 border-dark-primary" />
+      <button className="text-secondary dark:text-secondary-50 border-secondary" />
+      <button className="text-danger dark:text-danger-50 border-danger" />
+      <button className="text-success dark:text-success-50 border-success" />
+
+      {/* Circle button styles - common styles */}
+      <button className="border-none text-neutral transition-colors" />
+      <button className="w-8 h-8 p-0 rounded-full aspect-square" />
+
+      {/* Regular circle button styles */}
+      <button className="bg-neutral-200 hover:bg-neutral-300" />
+      <button className="[&>svg]:h-5 [&>svg]:w-5" />
+
+      {/* Small circle button styles */}
+      <button className="bg-transparent" />
+      <button className="[&>svg]:h-3.5 [&>svg]:w-3.5" />
+      <button className="[&>svg]:z-10" />
+      <button className="before:absolute before:inset-1.5 before:rounded-full before:transition-colors" />
+      <button className="before:bg-neutral-200 before:hover:bg-neutral-300" />
+
+      {/* All color variants for dynamic class generation */}
+      <button className="text-primary" />
+      <button className="text-dark-primary" />
+      <button className="text-secondary" />
+      <button className="text-danger" />
+      <button className="text-success" />
+
+      <button className="dark:text-primary-50" />
+      <button className="dark:text-dark-primary-50" />
+      <button className="dark:text-secondary-50" />
+      <button className="dark:text-danger-50" />
+      <button className="dark:text-success-50" />
+
+      <button className="bg-primary" />
+      <button className="bg-dark-primary" />
+      <button className="bg-secondary" />
+      <button className="bg-danger" />
+      <button className="bg-success" />
+
+      <button className="border-primary" />
+      <button className="border-dark-primary" />
+      <button className="border-secondary" />
+      <button className="border-danger" />
+      <button className="border-success" />
+
+      <button className="hover:bg-primary-shade" />
+      <button className="hover:bg-dark-primary-shade" />
+      <button className="hover:bg-secondary-shade" />
+      <button className="hover:bg-danger-shade" />
+      <button className="hover:bg-success-shade" />
+
+      <button className="hover:border-primary-shade" />
+      <button className="hover:border-dark-primary-shade" />
+      <button className="hover:border-secondary-shade" />
+      <button className="hover:border-danger-shade" />
+      <button className="hover:border-success-shade" />
+
+      <button className="hover:text-primary-shade" />
+      <button className="hover:text-dark-primary-shade" />
+      <button className="hover:text-secondary-shade" />
+      <button className="hover:text-danger-shade" />
+      <button className="hover:text-success-shade" />
+
+      {/* Neutral colors for circle buttons */}
+      <button className="text-neutral" />
+      <button className="bg-neutral-200" />
+      <button className="hover:bg-neutral-300" />
+      <button className="before:bg-neutral-200" />
+      <button className="before:hover:bg-neutral-300" />
+
+      {/* Gray colors for text */}
+      <button className="text-gray-50" />
     </div>
   );
 };

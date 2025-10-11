@@ -111,9 +111,9 @@ export const OriginSelect = <T,>({
         disabled={item.disabled}
         className={cn(
           'flex items-center text-sm text-neutral cursor-pointer px-2 py-2 group', // base
-          'not-first:border-t-primary', //
+          'not-first:border-t-dark-primary', //
           // focus state is triggered by mouse hover as well, so hover styles are not needed
-          'data-focus:bg-secondary data-focus:text-white', // hover and focus
+          'data-focus:bg-primary data-focus:text-white', // hover and focus
           'data-disabled:opacity-50 data-disabled:cursor-not-allowed', // disabled
           item.listboxOptionClassName,
         )}
@@ -158,8 +158,8 @@ export const OriginSelect = <T,>({
             'flex items-center px-2 py-2 min-w-[64px]', // flex, size and spacing
             'text-sm bg-background', // basics
             'rounded border border-neutral-300', // border
-            'focus:outline-2 focus:outline-secondary focus:z-100', // focus
-            'data-open:rounded-t data-open:rounded-b-none data-open:border-secondary data-open:ring-secondary', // when options are open...
+            'focus:outline-2 focus:outline-primary focus:z-100', // focus
+            'data-open:rounded-t data-open:rounded-b-none data-open:border-primary data-open:ring-primary', // when options are open...
             error ? 'border-danger' : '',
             buttonClassName,
           )}
@@ -186,7 +186,7 @@ export const OriginSelect = <T,>({
             'flex flex-col bg-background shadow-md z-10', // basics
             'border-l border-r border-b border-neutral-300 rounded-b', // border
             'min-w-(--button-width)', // set width via Headless-exposed CSS variable
-            'focus:outline-secondary', // focus
+            'focus:outline-primary', // focus
           )}
         >
           {options}

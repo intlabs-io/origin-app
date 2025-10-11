@@ -75,7 +75,6 @@ export type Scalars = {
   Int: { input: number; output: number };
   Float: { input: number; output: number };
   bigint: { input: any; output: any };
-  json: { input: any; output: any };
   jsonb: { input: JsonValue; output: JsonValue };
   timestamptz: { input: string; output: string };
   uuid: { input: string; output: string };
@@ -148,34 +147,21 @@ export enum Cursor_Ordering {
   Desc = 'DESC',
 }
 
-/** Boolean expression to compare columns of type "json". All fields are combined with logical 'AND'. */
-export type Json_Array_Comparison_Exp = {
+/** Boolean expression to compare columns of type "jsonb". All fields are combined with logical 'AND'. */
+export type Jsonb_Array_Comparison_Exp = {
   /** is the array contained in the given array value */
-  _contained_in?: InputMaybe<Array<Scalars['json']['input']>>;
+  _contained_in?: InputMaybe<Array<Scalars['jsonb']['input']>>;
   /** does the array contain the given value */
-  _contains?: InputMaybe<Array<Scalars['json']['input']>>;
-  _eq?: InputMaybe<Array<Scalars['json']['input']>>;
-  _gt?: InputMaybe<Array<Scalars['json']['input']>>;
-  _gte?: InputMaybe<Array<Scalars['json']['input']>>;
-  _in?: InputMaybe<Array<Array<Scalars['json']['input']>>>;
+  _contains?: InputMaybe<Array<Scalars['jsonb']['input']>>;
+  _eq?: InputMaybe<Array<Scalars['jsonb']['input']>>;
+  _gt?: InputMaybe<Array<Scalars['jsonb']['input']>>;
+  _gte?: InputMaybe<Array<Scalars['jsonb']['input']>>;
+  _in?: InputMaybe<Array<Array<Scalars['jsonb']['input']>>>;
   _is_null?: InputMaybe<Scalars['Boolean']['input']>;
-  _lt?: InputMaybe<Array<Scalars['json']['input']>>;
-  _lte?: InputMaybe<Array<Scalars['json']['input']>>;
-  _neq?: InputMaybe<Array<Scalars['json']['input']>>;
-  _nin?: InputMaybe<Array<Array<Scalars['json']['input']>>>;
-};
-
-/** Boolean expression to compare columns of type "json". All fields are combined with logical 'AND'. */
-export type Json_Comparison_Exp = {
-  _eq?: InputMaybe<Scalars['json']['input']>;
-  _gt?: InputMaybe<Scalars['json']['input']>;
-  _gte?: InputMaybe<Scalars['json']['input']>;
-  _in?: InputMaybe<Array<Scalars['json']['input']>>;
-  _is_null?: InputMaybe<Scalars['Boolean']['input']>;
-  _lt?: InputMaybe<Scalars['json']['input']>;
-  _lte?: InputMaybe<Scalars['json']['input']>;
-  _neq?: InputMaybe<Scalars['json']['input']>;
-  _nin?: InputMaybe<Array<Scalars['json']['input']>>;
+  _lt?: InputMaybe<Array<Scalars['jsonb']['input']>>;
+  _lte?: InputMaybe<Array<Scalars['jsonb']['input']>>;
+  _neq?: InputMaybe<Array<Scalars['jsonb']['input']>>;
+  _nin?: InputMaybe<Array<Array<Scalars['jsonb']['input']>>>;
 };
 
 export type Jsonb_Cast_Exp = {
@@ -819,12 +805,22 @@ export type Mutation_RootUpdate_Origin_Organization_ManyArgs = {
 
 /** mutation root */
 export type Mutation_RootUpdate_Origin_PolicyArgs = {
+  _append?: InputMaybe<Origin_Policy_Append_Input>;
+  _delete_at_path?: InputMaybe<Origin_Policy_Delete_At_Path_Input>;
+  _delete_elem?: InputMaybe<Origin_Policy_Delete_Elem_Input>;
+  _delete_key?: InputMaybe<Origin_Policy_Delete_Key_Input>;
+  _prepend?: InputMaybe<Origin_Policy_Prepend_Input>;
   _set?: InputMaybe<Origin_Policy_Set_Input>;
   where: Origin_Policy_Bool_Exp;
 };
 
 /** mutation root */
 export type Mutation_RootUpdate_Origin_Policy_By_PkArgs = {
+  _append?: InputMaybe<Origin_Policy_Append_Input>;
+  _delete_at_path?: InputMaybe<Origin_Policy_Delete_At_Path_Input>;
+  _delete_elem?: InputMaybe<Origin_Policy_Delete_Elem_Input>;
+  _delete_key?: InputMaybe<Origin_Policy_Delete_Key_Input>;
+  _prepend?: InputMaybe<Origin_Policy_Prepend_Input>;
   _set?: InputMaybe<Origin_Policy_Set_Input>;
   pk_columns: Origin_Policy_Pk_Columns_Input;
 };
@@ -1045,6 +1041,9 @@ export type Origin_Credential = {
   id: Scalars['uuid']['output'];
   name: Scalars['String']['output'];
   /** An object relationship */
+  organization: Origin_Organization;
+  organization_id: Scalars['uuid']['output'];
+  /** An object relationship */
   owner: Origin_User;
   owner_id: Scalars['uuid']['output'];
   resources?: Maybe<Scalars['jsonb']['output']>;
@@ -1121,6 +1120,8 @@ export type Origin_Credential_Bool_Exp = {
   description?: InputMaybe<String_Comparison_Exp>;
   id?: InputMaybe<Uuid_Comparison_Exp>;
   name?: InputMaybe<String_Comparison_Exp>;
+  organization?: InputMaybe<Origin_Organization_Bool_Exp>;
+  organization_id?: InputMaybe<Uuid_Comparison_Exp>;
   owner?: InputMaybe<Origin_User_Bool_Exp>;
   owner_id?: InputMaybe<Uuid_Comparison_Exp>;
   resources?: InputMaybe<Jsonb_Comparison_Exp>;
@@ -1161,6 +1162,8 @@ export type Origin_Credential_Insert_Input = {
   description?: InputMaybe<Scalars['String']['input']>;
   id?: InputMaybe<Scalars['uuid']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization?: InputMaybe<Origin_Organization_Obj_Rel_Insert_Input>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   owner?: InputMaybe<Origin_User_Obj_Rel_Insert_Input>;
   owner_id?: InputMaybe<Scalars['uuid']['input']>;
   resources?: InputMaybe<Scalars['jsonb']['input']>;
@@ -1177,6 +1180,7 @@ export type Origin_Credential_Max_Fields = {
   description?: Maybe<Scalars['String']['output']>;
   id?: Maybe<Scalars['uuid']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
   owner_id?: Maybe<Scalars['uuid']['output']>;
   type?: Maybe<Scalars['String']['output']>;
   updated_at?: Maybe<Scalars['timestamptz']['output']>;
@@ -1189,6 +1193,7 @@ export type Origin_Credential_Min_Fields = {
   description?: Maybe<Scalars['String']['output']>;
   id?: Maybe<Scalars['uuid']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
   owner_id?: Maybe<Scalars['uuid']['output']>;
   type?: Maybe<Scalars['String']['output']>;
   updated_at?: Maybe<Scalars['timestamptz']['output']>;
@@ -1223,6 +1228,8 @@ export type Origin_Credential_Order_By = {
   description?: InputMaybe<Order_By>;
   id?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
+  organization?: InputMaybe<Origin_Organization_Order_By>;
+  organization_id?: InputMaybe<Order_By>;
   owner?: InputMaybe<Origin_User_Order_By>;
   owner_id?: InputMaybe<Order_By>;
   resources?: InputMaybe<Order_By>;
@@ -1254,6 +1261,8 @@ export enum Origin_Credential_Select_Column {
   /** column name */
   Name = 'name',
   /** column name */
+  OrganizationId = 'organization_id',
+  /** column name */
   OwnerId = 'owner_id',
   /** column name */
   Resources = 'resources',
@@ -1271,6 +1280,7 @@ export type Origin_Credential_Set_Input = {
   description?: InputMaybe<Scalars['String']['input']>;
   id?: InputMaybe<Scalars['uuid']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   owner_id?: InputMaybe<Scalars['uuid']['input']>;
   resources?: InputMaybe<Scalars['jsonb']['input']>;
   secrets?: InputMaybe<Scalars['jsonb']['input']>;
@@ -1292,6 +1302,7 @@ export type Origin_Credential_Stream_Cursor_Value_Input = {
   description?: InputMaybe<Scalars['String']['input']>;
   id?: InputMaybe<Scalars['uuid']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   owner_id?: InputMaybe<Scalars['uuid']['input']>;
   resources?: InputMaybe<Scalars['jsonb']['input']>;
   secrets?: InputMaybe<Scalars['jsonb']['input']>;
@@ -1309,6 +1320,8 @@ export enum Origin_Credential_Update_Column {
   Id = 'id',
   /** column name */
   Name = 'name',
+  /** column name */
+  OrganizationId = 'organization_id',
   /** column name */
   OwnerId = 'owner_id',
   /** column name */
@@ -1349,6 +1362,9 @@ export type Origin_Group = {
   group__shares_aggregate: Origin_Group__Share_Aggregate;
   id: Scalars['uuid']['output'];
   name: Scalars['String']['output'];
+  /** An object relationship */
+  organization: Origin_Organization;
+  organization_id: Scalars['uuid']['output'];
   updated_at: Scalars['timestamptz']['output'];
   /** An array relationship */
   user__groups: Array<Origin_User__Group>;
@@ -1648,6 +1664,8 @@ export type Origin_Group_Bool_Exp = {
   group__shares_aggregate?: InputMaybe<Origin_Group__Share_Aggregate_Bool_Exp>;
   id?: InputMaybe<Uuid_Comparison_Exp>;
   name?: InputMaybe<String_Comparison_Exp>;
+  organization?: InputMaybe<Origin_Organization_Bool_Exp>;
+  organization_id?: InputMaybe<Uuid_Comparison_Exp>;
   updated_at?: InputMaybe<Timestamptz_Comparison_Exp>;
   user__groups?: InputMaybe<Origin_User__Group_Bool_Exp>;
   user__groups_aggregate?: InputMaybe<Origin_User__Group_Aggregate_Bool_Exp>;
@@ -1668,6 +1686,8 @@ export type Origin_Group_Insert_Input = {
   group__shares?: InputMaybe<Origin_Group__Share_Arr_Rel_Insert_Input>;
   id?: InputMaybe<Scalars['uuid']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization?: InputMaybe<Origin_Organization_Obj_Rel_Insert_Input>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
   user__groups?: InputMaybe<Origin_User__Group_Arr_Rel_Insert_Input>;
 };
@@ -1679,6 +1699,7 @@ export type Origin_Group_Max_Fields = {
   description?: Maybe<Scalars['String']['output']>;
   id?: Maybe<Scalars['uuid']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
   updated_at?: Maybe<Scalars['timestamptz']['output']>;
 };
 
@@ -1689,6 +1710,7 @@ export type Origin_Group_Min_Fields = {
   description?: Maybe<Scalars['String']['output']>;
   id?: Maybe<Scalars['uuid']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
   updated_at?: Maybe<Scalars['timestamptz']['output']>;
 };
 
@@ -1722,6 +1744,8 @@ export type Origin_Group_Order_By = {
   group__shares_aggregate?: InputMaybe<Origin_Group__Share_Aggregate_Order_By>;
   id?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
+  organization?: InputMaybe<Origin_Organization_Order_By>;
+  organization_id?: InputMaybe<Order_By>;
   updated_at?: InputMaybe<Order_By>;
   user__groups_aggregate?: InputMaybe<Origin_User__Group_Aggregate_Order_By>;
 };
@@ -1742,6 +1766,8 @@ export enum Origin_Group_Select_Column {
   /** column name */
   Name = 'name',
   /** column name */
+  OrganizationId = 'organization_id',
+  /** column name */
   UpdatedAt = 'updated_at',
 }
 
@@ -1751,6 +1777,7 @@ export type Origin_Group_Set_Input = {
   description?: InputMaybe<Scalars['String']['input']>;
   id?: InputMaybe<Scalars['uuid']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
 };
 
@@ -1768,6 +1795,7 @@ export type Origin_Group_Stream_Cursor_Value_Input = {
   description?: InputMaybe<Scalars['String']['input']>;
   id?: InputMaybe<Scalars['uuid']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
 };
 
@@ -1781,6 +1809,8 @@ export enum Origin_Group_Update_Column {
   Id = 'id',
   /** column name */
   Name = 'name',
+  /** column name */
+  OrganizationId = 'organization_id',
   /** column name */
   UpdatedAt = 'updated_at',
 }
@@ -2012,10 +2042,13 @@ export type Origin_Organization_Updates = {
 export type Origin_Policy = {
   __typename?: 'origin_policy';
   created_at: Scalars['timestamptz']['output'];
-  documents?: Maybe<Array<Scalars['json']['output']>>;
+  documents?: Maybe<Array<Scalars['jsonb']['output']>>;
   id: Scalars['uuid']['output'];
-  location?: Maybe<Scalars['json']['output']>;
+  location?: Maybe<Scalars['jsonb']['output']>;
   name: Scalars['String']['output'];
+  /** An object relationship */
+  organization: Origin_Organization;
+  organization_id: Scalars['uuid']['output'];
   source?: Maybe<Scalars['String']['output']>;
   status: Scalars['String']['output'];
   type?: Maybe<Scalars['String']['output']>;
@@ -2048,16 +2081,23 @@ export type Origin_Policy_Aggregate_FieldsCountArgs = {
   distinct?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type Origin_Policy_Append_Input = {
+  location?: InputMaybe<Scalars['jsonb']['input']>;
+};
+
 /** Boolean expression to filter rows from the table "origin.policy". All fields are combined with a logical 'AND'. */
 export type Origin_Policy_Bool_Exp = {
   _and?: InputMaybe<Array<Origin_Policy_Bool_Exp>>;
   _not?: InputMaybe<Origin_Policy_Bool_Exp>;
   _or?: InputMaybe<Array<Origin_Policy_Bool_Exp>>;
   created_at?: InputMaybe<Timestamptz_Comparison_Exp>;
-  documents?: InputMaybe<Json_Array_Comparison_Exp>;
+  documents?: InputMaybe<Jsonb_Array_Comparison_Exp>;
   id?: InputMaybe<Uuid_Comparison_Exp>;
-  location?: InputMaybe<Json_Comparison_Exp>;
+  location?: InputMaybe<Jsonb_Comparison_Exp>;
   name?: InputMaybe<String_Comparison_Exp>;
+  organization?: InputMaybe<Origin_Organization_Bool_Exp>;
+  organization_id?: InputMaybe<Uuid_Comparison_Exp>;
   source?: InputMaybe<String_Comparison_Exp>;
   status?: InputMaybe<String_Comparison_Exp>;
   type?: InputMaybe<String_Comparison_Exp>;
@@ -2070,13 +2110,30 @@ export enum Origin_Policy_Constraint {
   PolicyPkey = 'policy_pkey',
 }
 
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type Origin_Policy_Delete_At_Path_Input = {
+  location?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type Origin_Policy_Delete_Elem_Input = {
+  location?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type Origin_Policy_Delete_Key_Input = {
+  location?: InputMaybe<Scalars['String']['input']>;
+};
+
 /** input type for inserting data into table "origin.policy" */
 export type Origin_Policy_Insert_Input = {
   created_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  documents?: InputMaybe<Array<Scalars['json']['input']>>;
+  documents?: InputMaybe<Array<Scalars['jsonb']['input']>>;
   id?: InputMaybe<Scalars['uuid']['input']>;
-  location?: InputMaybe<Scalars['json']['input']>;
+  location?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization?: InputMaybe<Origin_Organization_Obj_Rel_Insert_Input>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   source?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   type?: InputMaybe<Scalars['String']['input']>;
@@ -2087,9 +2144,10 @@ export type Origin_Policy_Insert_Input = {
 export type Origin_Policy_Max_Fields = {
   __typename?: 'origin_policy_max_fields';
   created_at?: Maybe<Scalars['timestamptz']['output']>;
-  documents?: Maybe<Array<Scalars['json']['output']>>;
+  documents?: Maybe<Array<Scalars['jsonb']['output']>>;
   id?: Maybe<Scalars['uuid']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
   source?: Maybe<Scalars['String']['output']>;
   status?: Maybe<Scalars['String']['output']>;
   type?: Maybe<Scalars['String']['output']>;
@@ -2100,9 +2158,10 @@ export type Origin_Policy_Max_Fields = {
 export type Origin_Policy_Min_Fields = {
   __typename?: 'origin_policy_min_fields';
   created_at?: Maybe<Scalars['timestamptz']['output']>;
-  documents?: Maybe<Array<Scalars['json']['output']>>;
+  documents?: Maybe<Array<Scalars['jsonb']['output']>>;
   id?: Maybe<Scalars['uuid']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
   source?: Maybe<Scalars['String']['output']>;
   status?: Maybe<Scalars['String']['output']>;
   type?: Maybe<Scalars['String']['output']>;
@@ -2132,6 +2191,8 @@ export type Origin_Policy_Order_By = {
   id?: InputMaybe<Order_By>;
   location?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
+  organization?: InputMaybe<Origin_Organization_Order_By>;
+  organization_id?: InputMaybe<Order_By>;
   source?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
   type?: InputMaybe<Order_By>;
@@ -2141,6 +2202,11 @@ export type Origin_Policy_Order_By = {
 /** primary key columns input for table: origin.policy */
 export type Origin_Policy_Pk_Columns_Input = {
   id: Scalars['uuid']['input'];
+};
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type Origin_Policy_Prepend_Input = {
+  location?: InputMaybe<Scalars['jsonb']['input']>;
 };
 
 /** select columns of table "origin.policy" */
@@ -2156,6 +2222,8 @@ export enum Origin_Policy_Select_Column {
   /** column name */
   Name = 'name',
   /** column name */
+  OrganizationId = 'organization_id',
+  /** column name */
   Source = 'source',
   /** column name */
   Status = 'status',
@@ -2168,10 +2236,11 @@ export enum Origin_Policy_Select_Column {
 /** input type for updating data in table "origin.policy" */
 export type Origin_Policy_Set_Input = {
   created_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  documents?: InputMaybe<Array<Scalars['json']['input']>>;
+  documents?: InputMaybe<Array<Scalars['jsonb']['input']>>;
   id?: InputMaybe<Scalars['uuid']['input']>;
-  location?: InputMaybe<Scalars['json']['input']>;
+  location?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   source?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   type?: InputMaybe<Scalars['String']['input']>;
@@ -2189,10 +2258,11 @@ export type Origin_Policy_Stream_Cursor_Input = {
 /** Initial value of the column from where the streaming should start */
 export type Origin_Policy_Stream_Cursor_Value_Input = {
   created_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  documents?: InputMaybe<Array<Scalars['json']['input']>>;
+  documents?: InputMaybe<Array<Scalars['jsonb']['input']>>;
   id?: InputMaybe<Scalars['uuid']['input']>;
-  location?: InputMaybe<Scalars['json']['input']>;
+  location?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   source?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   type?: InputMaybe<Scalars['String']['input']>;
@@ -2212,6 +2282,8 @@ export enum Origin_Policy_Update_Column {
   /** column name */
   Name = 'name',
   /** column name */
+  OrganizationId = 'organization_id',
+  /** column name */
   Source = 'source',
   /** column name */
   Status = 'status',
@@ -2222,6 +2294,16 @@ export enum Origin_Policy_Update_Column {
 }
 
 export type Origin_Policy_Updates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  _append?: InputMaybe<Origin_Policy_Append_Input>;
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  _delete_at_path?: InputMaybe<Origin_Policy_Delete_At_Path_Input>;
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  _delete_elem?: InputMaybe<Origin_Policy_Delete_Elem_Input>;
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  _delete_key?: InputMaybe<Origin_Policy_Delete_Key_Input>;
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  _prepend?: InputMaybe<Origin_Policy_Prepend_Input>;
   /** sets the columns of the filtered rows to the given values */
   _set?: InputMaybe<Origin_Policy_Set_Input>;
   /** filter the rows which have to be updated */
@@ -2234,6 +2316,9 @@ export type Origin_Role = {
   created_at: Scalars['timestamptz']['output'];
   id: Scalars['uuid']['output'];
   name: Scalars['String']['output'];
+  /** An object relationship */
+  organization: Origin_Organization;
+  organization_id: Scalars['uuid']['output'];
   updated_at: Scalars['timestamptz']['output'];
   /** An array relationship */
   user__roles: Array<Origin_User__Role>;
@@ -2288,6 +2373,8 @@ export type Origin_Role_Bool_Exp = {
   created_at?: InputMaybe<Timestamptz_Comparison_Exp>;
   id?: InputMaybe<Uuid_Comparison_Exp>;
   name?: InputMaybe<String_Comparison_Exp>;
+  organization?: InputMaybe<Origin_Organization_Bool_Exp>;
+  organization_id?: InputMaybe<Uuid_Comparison_Exp>;
   updated_at?: InputMaybe<Timestamptz_Comparison_Exp>;
   user__roles?: InputMaybe<Origin_User__Role_Bool_Exp>;
   user__roles_aggregate?: InputMaybe<Origin_User__Role_Aggregate_Bool_Exp>;
@@ -2306,6 +2393,8 @@ export type Origin_Role_Insert_Input = {
   created_at?: InputMaybe<Scalars['timestamptz']['input']>;
   id?: InputMaybe<Scalars['uuid']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization?: InputMaybe<Origin_Organization_Obj_Rel_Insert_Input>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
   user__roles?: InputMaybe<Origin_User__Role_Arr_Rel_Insert_Input>;
 };
@@ -2316,6 +2405,7 @@ export type Origin_Role_Max_Fields = {
   created_at?: Maybe<Scalars['timestamptz']['output']>;
   id?: Maybe<Scalars['uuid']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
   updated_at?: Maybe<Scalars['timestamptz']['output']>;
 };
 
@@ -2325,6 +2415,7 @@ export type Origin_Role_Min_Fields = {
   created_at?: Maybe<Scalars['timestamptz']['output']>;
   id?: Maybe<Scalars['uuid']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
   updated_at?: Maybe<Scalars['timestamptz']['output']>;
 };
 
@@ -2356,6 +2447,8 @@ export type Origin_Role_Order_By = {
   created_at?: InputMaybe<Order_By>;
   id?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
+  organization?: InputMaybe<Origin_Organization_Order_By>;
+  organization_id?: InputMaybe<Order_By>;
   updated_at?: InputMaybe<Order_By>;
   user__roles_aggregate?: InputMaybe<Origin_User__Role_Aggregate_Order_By>;
 };
@@ -2374,6 +2467,8 @@ export enum Origin_Role_Select_Column {
   /** column name */
   Name = 'name',
   /** column name */
+  OrganizationId = 'organization_id',
+  /** column name */
   UpdatedAt = 'updated_at',
 }
 
@@ -2382,6 +2477,7 @@ export type Origin_Role_Set_Input = {
   created_at?: InputMaybe<Scalars['timestamptz']['input']>;
   id?: InputMaybe<Scalars['uuid']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
 };
 
@@ -2398,6 +2494,7 @@ export type Origin_Role_Stream_Cursor_Value_Input = {
   created_at?: InputMaybe<Scalars['timestamptz']['input']>;
   id?: InputMaybe<Scalars['uuid']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
 };
 
@@ -2409,6 +2506,8 @@ export enum Origin_Role_Update_Column {
   Id = 'id',
   /** column name */
   Name = 'name',
+  /** column name */
+  OrganizationId = 'organization_id',
   /** column name */
   UpdatedAt = 'updated_at',
 }
@@ -2430,6 +2529,9 @@ export type Origin_Share = {
   id: Scalars['uuid']['output'];
   location?: Maybe<Scalars['jsonb']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  /** An object relationship */
+  organization: Origin_Organization;
+  organization_id: Scalars['uuid']['output'];
   preview_url?: Maybe<Scalars['String']['output']>;
   share_index: Scalars['Int']['output'];
   /** An array relationship */
@@ -2599,6 +2701,8 @@ export type Origin_Share_Bool_Exp = {
   id?: InputMaybe<Uuid_Comparison_Exp>;
   location?: InputMaybe<Jsonb_Comparison_Exp>;
   name?: InputMaybe<String_Comparison_Exp>;
+  organization?: InputMaybe<Origin_Organization_Bool_Exp>;
+  organization_id?: InputMaybe<Uuid_Comparison_Exp>;
   preview_url?: InputMaybe<String_Comparison_Exp>;
   share_index?: InputMaybe<Int_Comparison_Exp>;
   snapshots?: InputMaybe<Origin_Snapshot_Bool_Exp>;
@@ -2645,6 +2749,8 @@ export type Origin_Share_Insert_Input = {
   id?: InputMaybe<Scalars['uuid']['input']>;
   location?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization?: InputMaybe<Origin_Organization_Obj_Rel_Insert_Input>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   preview_url?: InputMaybe<Scalars['String']['input']>;
   share_index?: InputMaybe<Scalars['Int']['input']>;
   snapshots?: InputMaybe<Origin_Snapshot_Arr_Rel_Insert_Input>;
@@ -2659,6 +2765,7 @@ export type Origin_Share_Max_Fields = {
   __typename?: 'origin_share_max_fields';
   id?: Maybe<Scalars['uuid']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
   preview_url?: Maybe<Scalars['String']['output']>;
   share_index?: Maybe<Scalars['Int']['output']>;
   source_id?: Maybe<Scalars['uuid']['output']>;
@@ -2668,6 +2775,7 @@ export type Origin_Share_Max_Fields = {
 export type Origin_Share_Max_Order_By = {
   id?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
+  organization_id?: InputMaybe<Order_By>;
   preview_url?: InputMaybe<Order_By>;
   share_index?: InputMaybe<Order_By>;
   source_id?: InputMaybe<Order_By>;
@@ -2678,6 +2786,7 @@ export type Origin_Share_Min_Fields = {
   __typename?: 'origin_share_min_fields';
   id?: Maybe<Scalars['uuid']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
   preview_url?: Maybe<Scalars['String']['output']>;
   share_index?: Maybe<Scalars['Int']['output']>;
   source_id?: Maybe<Scalars['uuid']['output']>;
@@ -2687,6 +2796,7 @@ export type Origin_Share_Min_Fields = {
 export type Origin_Share_Min_Order_By = {
   id?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
+  organization_id?: InputMaybe<Order_By>;
   preview_url?: InputMaybe<Order_By>;
   share_index?: InputMaybe<Order_By>;
   source_id?: InputMaybe<Order_By>;
@@ -2721,6 +2831,8 @@ export type Origin_Share_Order_By = {
   id?: InputMaybe<Order_By>;
   location?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
+  organization?: InputMaybe<Origin_Organization_Order_By>;
+  organization_id?: InputMaybe<Order_By>;
   preview_url?: InputMaybe<Order_By>;
   share_index?: InputMaybe<Order_By>;
   snapshots_aggregate?: InputMaybe<Origin_Snapshot_Aggregate_Order_By>;
@@ -2750,6 +2862,8 @@ export enum Origin_Share_Select_Column {
   /** column name */
   Name = 'name',
   /** column name */
+  OrganizationId = 'organization_id',
+  /** column name */
   PreviewUrl = 'preview_url',
   /** column name */
   ShareIndex = 'share_index',
@@ -2764,6 +2878,7 @@ export type Origin_Share_Set_Input = {
   id?: InputMaybe<Scalars['uuid']['input']>;
   location?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   preview_url?: InputMaybe<Scalars['String']['input']>;
   share_index?: InputMaybe<Scalars['Int']['input']>;
   source_id?: InputMaybe<Scalars['uuid']['input']>;
@@ -2816,6 +2931,7 @@ export type Origin_Share_Stream_Cursor_Value_Input = {
   id?: InputMaybe<Scalars['uuid']['input']>;
   location?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   preview_url?: InputMaybe<Scalars['String']['input']>;
   share_index?: InputMaybe<Scalars['Int']['input']>;
   source_id?: InputMaybe<Scalars['uuid']['input']>;
@@ -2841,6 +2957,8 @@ export enum Origin_Share_Update_Column {
   Location = 'location',
   /** column name */
   Name = 'name',
+  /** column name */
+  OrganizationId = 'organization_id',
   /** column name */
   PreviewUrl = 'preview_url',
   /** column name */
@@ -2908,6 +3026,10 @@ export type Origin_Snapshot = {
   __typename?: 'origin_snapshot';
   created_at: Scalars['timestamptz']['output'];
   id: Scalars['uuid']['output'];
+  /** An object relationship */
+  organization: Origin_Organization;
+  organization_id: Scalars['uuid']['output'];
+  owner_id: Scalars['uuid']['output'];
   /** An object relationship */
   share: Origin_Share;
   share_id: Scalars['uuid']['output'];
@@ -2985,6 +3107,9 @@ export type Origin_Snapshot_Bool_Exp = {
   _or?: InputMaybe<Array<Origin_Snapshot_Bool_Exp>>;
   created_at?: InputMaybe<Timestamptz_Comparison_Exp>;
   id?: InputMaybe<Uuid_Comparison_Exp>;
+  organization?: InputMaybe<Origin_Organization_Bool_Exp>;
+  organization_id?: InputMaybe<Uuid_Comparison_Exp>;
+  owner_id?: InputMaybe<Uuid_Comparison_Exp>;
   share?: InputMaybe<Origin_Share_Bool_Exp>;
   share_id?: InputMaybe<Uuid_Comparison_Exp>;
   storage_connection_info?: InputMaybe<Jsonb_Comparison_Exp>;
@@ -3020,6 +3145,9 @@ export type Origin_Snapshot_Delete_Key_Input = {
 export type Origin_Snapshot_Insert_Input = {
   created_at?: InputMaybe<Scalars['timestamptz']['input']>;
   id?: InputMaybe<Scalars['uuid']['input']>;
+  organization?: InputMaybe<Origin_Organization_Obj_Rel_Insert_Input>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
+  owner_id?: InputMaybe<Scalars['uuid']['input']>;
   share?: InputMaybe<Origin_Share_Obj_Rel_Insert_Input>;
   share_id?: InputMaybe<Scalars['uuid']['input']>;
   storage_connection_info?: InputMaybe<Scalars['jsonb']['input']>;
@@ -3032,6 +3160,8 @@ export type Origin_Snapshot_Max_Fields = {
   __typename?: 'origin_snapshot_max_fields';
   created_at?: Maybe<Scalars['timestamptz']['output']>;
   id?: Maybe<Scalars['uuid']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
+  owner_id?: Maybe<Scalars['uuid']['output']>;
   share_id?: Maybe<Scalars['uuid']['output']>;
   updated_at?: Maybe<Scalars['timestamptz']['output']>;
 };
@@ -3040,6 +3170,8 @@ export type Origin_Snapshot_Max_Fields = {
 export type Origin_Snapshot_Max_Order_By = {
   created_at?: InputMaybe<Order_By>;
   id?: InputMaybe<Order_By>;
+  organization_id?: InputMaybe<Order_By>;
+  owner_id?: InputMaybe<Order_By>;
   share_id?: InputMaybe<Order_By>;
   updated_at?: InputMaybe<Order_By>;
 };
@@ -3049,6 +3181,8 @@ export type Origin_Snapshot_Min_Fields = {
   __typename?: 'origin_snapshot_min_fields';
   created_at?: Maybe<Scalars['timestamptz']['output']>;
   id?: Maybe<Scalars['uuid']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
+  owner_id?: Maybe<Scalars['uuid']['output']>;
   share_id?: Maybe<Scalars['uuid']['output']>;
   updated_at?: Maybe<Scalars['timestamptz']['output']>;
 };
@@ -3057,6 +3191,8 @@ export type Origin_Snapshot_Min_Fields = {
 export type Origin_Snapshot_Min_Order_By = {
   created_at?: InputMaybe<Order_By>;
   id?: InputMaybe<Order_By>;
+  organization_id?: InputMaybe<Order_By>;
+  owner_id?: InputMaybe<Order_By>;
   share_id?: InputMaybe<Order_By>;
   updated_at?: InputMaybe<Order_By>;
 };
@@ -3081,6 +3217,9 @@ export type Origin_Snapshot_On_Conflict = {
 export type Origin_Snapshot_Order_By = {
   created_at?: InputMaybe<Order_By>;
   id?: InputMaybe<Order_By>;
+  organization?: InputMaybe<Origin_Organization_Order_By>;
+  organization_id?: InputMaybe<Order_By>;
+  owner_id?: InputMaybe<Order_By>;
   share?: InputMaybe<Origin_Share_Order_By>;
   share_id?: InputMaybe<Order_By>;
   storage_connection_info?: InputMaybe<Order_By>;
@@ -3106,6 +3245,10 @@ export enum Origin_Snapshot_Select_Column {
   /** column name */
   Id = 'id',
   /** column name */
+  OrganizationId = 'organization_id',
+  /** column name */
+  OwnerId = 'owner_id',
+  /** column name */
   ShareId = 'share_id',
   /** column name */
   StorageConnectionInfo = 'storage_connection_info',
@@ -3119,6 +3262,8 @@ export enum Origin_Snapshot_Select_Column {
 export type Origin_Snapshot_Set_Input = {
   created_at?: InputMaybe<Scalars['timestamptz']['input']>;
   id?: InputMaybe<Scalars['uuid']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
+  owner_id?: InputMaybe<Scalars['uuid']['input']>;
   share_id?: InputMaybe<Scalars['uuid']['input']>;
   storage_connection_info?: InputMaybe<Scalars['jsonb']['input']>;
   transform_config?: InputMaybe<Scalars['jsonb']['input']>;
@@ -3137,6 +3282,8 @@ export type Origin_Snapshot_Stream_Cursor_Input = {
 export type Origin_Snapshot_Stream_Cursor_Value_Input = {
   created_at?: InputMaybe<Scalars['timestamptz']['input']>;
   id?: InputMaybe<Scalars['uuid']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
+  owner_id?: InputMaybe<Scalars['uuid']['input']>;
   share_id?: InputMaybe<Scalars['uuid']['input']>;
   storage_connection_info?: InputMaybe<Scalars['jsonb']['input']>;
   transform_config?: InputMaybe<Scalars['jsonb']['input']>;
@@ -3149,6 +3296,10 @@ export enum Origin_Snapshot_Update_Column {
   CreatedAt = 'created_at',
   /** column name */
   Id = 'id',
+  /** column name */
+  OrganizationId = 'organization_id',
+  /** column name */
+  OwnerId = 'owner_id',
   /** column name */
   ShareId = 'share_id',
   /** column name */
@@ -3188,13 +3339,16 @@ export type Origin_Source = {
   location?: Maybe<Scalars['jsonb']['output']>;
   name: Scalars['String']['output'];
   /** An object relationship */
+  organization: Origin_Organization;
+  organization_id: Scalars['uuid']['output'];
+  /** An object relationship */
   owner: Origin_User;
   owner_id: Scalars['uuid']['output'];
   /** An array relationship */
   shares: Array<Origin_Share>;
   /** An aggregate relationship */
   shares_aggregate: Origin_Share_Aggregate;
-  size: Scalars['bigint']['output'];
+  size?: Maybe<Scalars['bigint']['output']>;
   storage_connection_info: Scalars['jsonb']['output'];
   storage_type: Scalars['String']['output'];
   type: Scalars['String']['output'];
@@ -3320,6 +3474,8 @@ export type Origin_Source_Bool_Exp = {
   id?: InputMaybe<Uuid_Comparison_Exp>;
   location?: InputMaybe<Jsonb_Comparison_Exp>;
   name?: InputMaybe<String_Comparison_Exp>;
+  organization?: InputMaybe<Origin_Organization_Bool_Exp>;
+  organization_id?: InputMaybe<Uuid_Comparison_Exp>;
   owner?: InputMaybe<Origin_User_Bool_Exp>;
   owner_id?: InputMaybe<Uuid_Comparison_Exp>;
   shares?: InputMaybe<Origin_Share_Bool_Exp>;
@@ -3371,6 +3527,8 @@ export type Origin_Source_Insert_Input = {
   id?: InputMaybe<Scalars['uuid']['input']>;
   location?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization?: InputMaybe<Origin_Organization_Obj_Rel_Insert_Input>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   owner?: InputMaybe<Origin_User_Obj_Rel_Insert_Input>;
   owner_id?: InputMaybe<Scalars['uuid']['input']>;
   shares?: InputMaybe<Origin_Share_Arr_Rel_Insert_Input>;
@@ -3389,6 +3547,7 @@ export type Origin_Source_Max_Fields = {
   description?: Maybe<Scalars['String']['output']>;
   id?: Maybe<Scalars['uuid']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
   owner_id?: Maybe<Scalars['uuid']['output']>;
   size?: Maybe<Scalars['bigint']['output']>;
   storage_type?: Maybe<Scalars['String']['output']>;
@@ -3403,6 +3562,7 @@ export type Origin_Source_Max_Order_By = {
   description?: InputMaybe<Order_By>;
   id?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
+  organization_id?: InputMaybe<Order_By>;
   owner_id?: InputMaybe<Order_By>;
   size?: InputMaybe<Order_By>;
   storage_type?: InputMaybe<Order_By>;
@@ -3418,6 +3578,7 @@ export type Origin_Source_Min_Fields = {
   description?: Maybe<Scalars['String']['output']>;
   id?: Maybe<Scalars['uuid']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  organization_id?: Maybe<Scalars['uuid']['output']>;
   owner_id?: Maybe<Scalars['uuid']['output']>;
   size?: Maybe<Scalars['bigint']['output']>;
   storage_type?: Maybe<Scalars['String']['output']>;
@@ -3432,6 +3593,7 @@ export type Origin_Source_Min_Order_By = {
   description?: InputMaybe<Order_By>;
   id?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
+  organization_id?: InputMaybe<Order_By>;
   owner_id?: InputMaybe<Order_By>;
   size?: InputMaybe<Order_By>;
   storage_type?: InputMaybe<Order_By>;
@@ -3471,6 +3633,8 @@ export type Origin_Source_Order_By = {
   id?: InputMaybe<Order_By>;
   location?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
+  organization?: InputMaybe<Origin_Organization_Order_By>;
+  organization_id?: InputMaybe<Order_By>;
   owner?: InputMaybe<Origin_User_Order_By>;
   owner_id?: InputMaybe<Order_By>;
   shares_aggregate?: InputMaybe<Origin_Share_Aggregate_Order_By>;
@@ -3507,6 +3671,8 @@ export enum Origin_Source_Select_Column {
   /** column name */
   Name = 'name',
   /** column name */
+  OrganizationId = 'organization_id',
+  /** column name */
   OwnerId = 'owner_id',
   /** column name */
   Size = 'size',
@@ -3528,6 +3694,7 @@ export type Origin_Source_Set_Input = {
   id?: InputMaybe<Scalars['uuid']['input']>;
   location?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   owner_id?: InputMaybe<Scalars['uuid']['input']>;
   size?: InputMaybe<Scalars['bigint']['input']>;
   storage_connection_info?: InputMaybe<Scalars['jsonb']['input']>;
@@ -3585,6 +3752,7 @@ export type Origin_Source_Stream_Cursor_Value_Input = {
   id?: InputMaybe<Scalars['uuid']['input']>;
   location?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  organization_id?: InputMaybe<Scalars['uuid']['input']>;
   owner_id?: InputMaybe<Scalars['uuid']['input']>;
   size?: InputMaybe<Scalars['bigint']['input']>;
   storage_connection_info?: InputMaybe<Scalars['jsonb']['input']>;
@@ -3618,6 +3786,8 @@ export enum Origin_Source_Update_Column {
   Location = 'location',
   /** column name */
   Name = 'name',
+  /** column name */
+  OrganizationId = 'organization_id',
   /** column name */
   OwnerId = 'owner_id',
   /** column name */
@@ -5906,7 +6076,7 @@ export type SourceMinFragment = {
 export type SourceFragment = {
   __typename: 'origin_source';
   description?: string | null;
-  size: any;
+  size?: any | null;
   location?: JsonValue | null;
   credential_id?: string | null;
   id: string;
@@ -6109,8 +6279,8 @@ export type PolicyFragment = {
   id: string;
   name: string;
   status: string;
-  location?: any | null;
-  documents?: Array<any> | null;
+  location?: JsonValue | null;
+  documents?: Array<JsonValue> | null;
   type?: string | null;
   source?: string | null;
 };
@@ -6325,7 +6495,7 @@ export type UpsertSourceMutationResult = {
   insert_origin_source_one?: {
     __typename: 'origin_source';
     description?: string | null;
-    size: any;
+    size?: any | null;
     location?: JsonValue | null;
     credential_id?: string | null;
     id: string;
@@ -6721,8 +6891,8 @@ export type UpsertPolicyMutationResult = {
     id: string;
     name: string;
     status: string;
-    location?: any | null;
-    documents?: Array<any> | null;
+    location?: JsonValue | null;
+    documents?: Array<JsonValue> | null;
     type?: string | null;
     source?: string | null;
   } | null;
@@ -6740,8 +6910,8 @@ export type UpdatePolicyMutationResult = {
     id: string;
     name: string;
     status: string;
-    location?: any | null;
-    documents?: Array<any> | null;
+    location?: JsonValue | null;
+    documents?: Array<JsonValue> | null;
     type?: string | null;
     source?: string | null;
   } | null;
@@ -6921,7 +7091,7 @@ export type GetSourceQueryResult = {
   origin_source_by_pk?: {
     __typename: 'origin_source';
     description?: string | null;
-    size: any;
+    size?: any | null;
     location?: JsonValue | null;
     credential_id?: string | null;
     id: string;
@@ -7268,8 +7438,8 @@ export type GetPolicyQueryResult = {
     id: string;
     name: string;
     status: string;
-    location?: any | null;
-    documents?: Array<any> | null;
+    location?: JsonValue | null;
+    documents?: Array<JsonValue> | null;
     type?: string | null;
     source?: string | null;
   } | null;
@@ -7284,8 +7454,8 @@ export type GetPoliciesQueryResult = {
     id: string;
     name: string;
     status: string;
-    location?: any | null;
-    documents?: Array<any> | null;
+    location?: JsonValue | null;
+    documents?: Array<JsonValue> | null;
     type?: string | null;
     source?: string | null;
   }>;
@@ -7302,8 +7472,8 @@ export type GetPoliciesByIdsQueryResult = {
     id: string;
     name: string;
     status: string;
-    location?: any | null;
-    documents?: Array<any> | null;
+    location?: JsonValue | null;
+    documents?: Array<JsonValue> | null;
     type?: string | null;
     source?: string | null;
   }>;
@@ -7318,7 +7488,7 @@ export type SourceSubscriptionSubscriptionResult = {
   origin_source: Array<{
     __typename: 'origin_source';
     description?: string | null;
-    size: any;
+    size?: any | null;
     location?: JsonValue | null;
     credential_id?: string | null;
     id: string;
@@ -7568,8 +7738,8 @@ export type PolicySubscriptionSubscriptionResult = {
     id: string;
     name: string;
     status: string;
-    location?: any | null;
-    documents?: Array<any> | null;
+    location?: JsonValue | null;
+    documents?: Array<JsonValue> | null;
     type?: string | null;
     source?: string | null;
   }>;
@@ -7691,10 +7861,8 @@ export type ResolversTypes = {
   bigint: ResolverTypeWrapper<Scalars['bigint']['output']>;
   bigint_comparison_exp: Bigint_Comparison_Exp;
   cursor_ordering: Cursor_Ordering;
-  json: ResolverTypeWrapper<Scalars['json']['output']>;
-  json_array_comparison_exp: Json_Array_Comparison_Exp;
-  json_comparison_exp: Json_Comparison_Exp;
   jsonb: ResolverTypeWrapper<Scalars['jsonb']['output']>;
+  jsonb_array_comparison_exp: Jsonb_Array_Comparison_Exp;
   jsonb_cast_exp: Jsonb_Cast_Exp;
   jsonb_comparison_exp: Jsonb_Comparison_Exp;
   mutation_root: ResolverTypeWrapper<{}>;
@@ -7788,8 +7956,12 @@ export type ResolversTypes = {
   origin_policy: ResolverTypeWrapper<Origin_Policy>;
   origin_policy_aggregate: ResolverTypeWrapper<Origin_Policy_Aggregate>;
   origin_policy_aggregate_fields: ResolverTypeWrapper<Origin_Policy_Aggregate_Fields>;
+  origin_policy_append_input: Origin_Policy_Append_Input;
   origin_policy_bool_exp: Origin_Policy_Bool_Exp;
   origin_policy_constraint: Origin_Policy_Constraint;
+  origin_policy_delete_at_path_input: Origin_Policy_Delete_At_Path_Input;
+  origin_policy_delete_elem_input: Origin_Policy_Delete_Elem_Input;
+  origin_policy_delete_key_input: Origin_Policy_Delete_Key_Input;
   origin_policy_insert_input: Origin_Policy_Insert_Input;
   origin_policy_max_fields: ResolverTypeWrapper<Origin_Policy_Max_Fields>;
   origin_policy_min_fields: ResolverTypeWrapper<Origin_Policy_Min_Fields>;
@@ -7797,6 +7969,7 @@ export type ResolversTypes = {
   origin_policy_on_conflict: Origin_Policy_On_Conflict;
   origin_policy_order_by: Origin_Policy_Order_By;
   origin_policy_pk_columns_input: Origin_Policy_Pk_Columns_Input;
+  origin_policy_prepend_input: Origin_Policy_Prepend_Input;
   origin_policy_select_column: Origin_Policy_Select_Column;
   origin_policy_set_input: Origin_Policy_Set_Input;
   origin_policy_stream_cursor_input: Origin_Policy_Stream_Cursor_Input;
@@ -8078,10 +8251,8 @@ export type ResolversParentTypes = {
   String_comparison_exp: String_Comparison_Exp;
   bigint: Scalars['bigint']['output'];
   bigint_comparison_exp: Bigint_Comparison_Exp;
-  json: Scalars['json']['output'];
-  json_array_comparison_exp: Json_Array_Comparison_Exp;
-  json_comparison_exp: Json_Comparison_Exp;
   jsonb: Scalars['jsonb']['output'];
+  jsonb_array_comparison_exp: Jsonb_Array_Comparison_Exp;
   jsonb_cast_exp: Jsonb_Cast_Exp;
   jsonb_comparison_exp: Jsonb_Comparison_Exp;
   mutation_root: {};
@@ -8162,7 +8333,11 @@ export type ResolversParentTypes = {
   origin_policy: Origin_Policy;
   origin_policy_aggregate: Origin_Policy_Aggregate;
   origin_policy_aggregate_fields: Origin_Policy_Aggregate_Fields;
+  origin_policy_append_input: Origin_Policy_Append_Input;
   origin_policy_bool_exp: Origin_Policy_Bool_Exp;
+  origin_policy_delete_at_path_input: Origin_Policy_Delete_At_Path_Input;
+  origin_policy_delete_elem_input: Origin_Policy_Delete_Elem_Input;
+  origin_policy_delete_key_input: Origin_Policy_Delete_Key_Input;
   origin_policy_insert_input: Origin_Policy_Insert_Input;
   origin_policy_max_fields: Origin_Policy_Max_Fields;
   origin_policy_min_fields: Origin_Policy_Min_Fields;
@@ -8170,6 +8345,7 @@ export type ResolversParentTypes = {
   origin_policy_on_conflict: Origin_Policy_On_Conflict;
   origin_policy_order_by: Origin_Policy_Order_By;
   origin_policy_pk_columns_input: Origin_Policy_Pk_Columns_Input;
+  origin_policy_prepend_input: Origin_Policy_Prepend_Input;
   origin_policy_set_input: Origin_Policy_Set_Input;
   origin_policy_stream_cursor_input: Origin_Policy_Stream_Cursor_Input;
   origin_policy_stream_cursor_value_input: Origin_Policy_Stream_Cursor_Value_Input;
@@ -8427,11 +8603,6 @@ export type CachedDirectiveResolver<
 export interface BigintScalarConfig
   extends GraphQLScalarTypeConfig<ResolversTypes['bigint'], any> {
   name: 'bigint';
-}
-
-export interface JsonScalarConfig
-  extends GraphQLScalarTypeConfig<ResolversTypes['json'], any> {
-  name: 'json';
 }
 
 export interface JsonbScalarConfig
@@ -9076,6 +9247,12 @@ export type Origin_CredentialResolvers<
   >;
   id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  organization?: Resolver<
+    ResolversTypes['origin_organization'],
+    ParentType,
+    ContextType
+  >;
+  organization_id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   owner?: Resolver<ResolversTypes['origin_user'], ParentType, ContextType>;
   owner_id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   resources?: Resolver<
@@ -9166,6 +9343,11 @@ export type Origin_Credential_Max_FieldsResolvers<
   >;
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
   owner_id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   type?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updated_at?: Resolver<
@@ -9193,6 +9375,11 @@ export type Origin_Credential_Min_FieldsResolvers<
   >;
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
   owner_id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   type?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updated_at?: Resolver<
@@ -9242,6 +9429,12 @@ export type Origin_GroupResolvers<
   >;
   id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  organization?: Resolver<
+    ResolversTypes['origin_organization'],
+    ParentType,
+    ContextType
+  >;
+  organization_id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   updated_at?: Resolver<ResolversTypes['timestamptz'], ParentType, ContextType>;
   user__groups?: Resolver<
     Array<ResolversTypes['origin_user__group']>,
@@ -9430,6 +9623,11 @@ export type Origin_Group_Max_FieldsResolvers<
   >;
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
   updated_at?: Resolver<
     Maybe<ResolversTypes['timestamptz']>,
     ParentType,
@@ -9455,6 +9653,11 @@ export type Origin_Group_Min_FieldsResolvers<
   >;
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
   updated_at?: Resolver<
     Maybe<ResolversTypes['timestamptz']>,
     ParentType,
@@ -9622,18 +9825,24 @@ export type Origin_PolicyResolvers<
 > = {
   created_at?: Resolver<ResolversTypes['timestamptz'], ParentType, ContextType>;
   documents?: Resolver<
-    Maybe<Array<ResolversTypes['json']>>,
+    Maybe<Array<ResolversTypes['jsonb']>>,
     ParentType,
     ContextType
   >;
   id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   location?: Resolver<
-    Maybe<ResolversTypes['json']>,
+    Maybe<ResolversTypes['jsonb']>,
     ParentType,
     ContextType,
     Partial<Origin_PolicyLocationArgs>
   >;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  organization?: Resolver<
+    ResolversTypes['origin_organization'],
+    ParentType,
+    ContextType
+  >;
+  organization_id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   source?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   type?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -9694,12 +9903,17 @@ export type Origin_Policy_Max_FieldsResolvers<
     ContextType
   >;
   documents?: Resolver<
-    Maybe<Array<ResolversTypes['json']>>,
+    Maybe<Array<ResolversTypes['jsonb']>>,
     ParentType,
     ContextType
   >;
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
   source?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   status?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   type?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -9722,12 +9936,17 @@ export type Origin_Policy_Min_FieldsResolvers<
     ContextType
   >;
   documents?: Resolver<
-    Maybe<Array<ResolversTypes['json']>>,
+    Maybe<Array<ResolversTypes['jsonb']>>,
     ParentType,
     ContextType
   >;
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
   source?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   status?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   type?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -9761,6 +9980,12 @@ export type Origin_RoleResolvers<
   created_at?: Resolver<ResolversTypes['timestamptz'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  organization?: Resolver<
+    ResolversTypes['origin_organization'],
+    ParentType,
+    ContextType
+  >;
+  organization_id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   updated_at?: Resolver<ResolversTypes['timestamptz'], ParentType, ContextType>;
   user__roles?: Resolver<
     Array<ResolversTypes['origin_user__role']>,
@@ -9831,6 +10056,11 @@ export type Origin_Role_Max_FieldsResolvers<
   >;
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
   updated_at?: Resolver<
     Maybe<ResolversTypes['timestamptz']>,
     ParentType,
@@ -9851,6 +10081,11 @@ export type Origin_Role_Min_FieldsResolvers<
   >;
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
   updated_at?: Resolver<
     Maybe<ResolversTypes['timestamptz']>,
     ParentType,
@@ -9898,6 +10133,12 @@ export type Origin_ShareResolvers<
     Partial<Origin_ShareLocationArgs>
   >;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization?: Resolver<
+    ResolversTypes['origin_organization'],
+    ParentType,
+    ContextType
+  >;
+  organization_id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   preview_url?: Resolver<
     Maybe<ResolversTypes['String']>,
     ParentType,
@@ -10041,6 +10282,11 @@ export type Origin_Share_Max_FieldsResolvers<
 > = {
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
   preview_url?: Resolver<
     Maybe<ResolversTypes['String']>,
     ParentType,
@@ -10058,6 +10304,11 @@ export type Origin_Share_Min_FieldsResolvers<
 > = {
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
   preview_url?: Resolver<
     Maybe<ResolversTypes['String']>,
     ParentType,
@@ -10176,6 +10427,13 @@ export type Origin_SnapshotResolvers<
 > = {
   created_at?: Resolver<ResolversTypes['timestamptz'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
+  organization?: Resolver<
+    ResolversTypes['origin_organization'],
+    ParentType,
+    ContextType
+  >;
+  organization_id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
+  owner_id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   share?: Resolver<ResolversTypes['origin_share'], ParentType, ContextType>;
   share_id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   storage_connection_info?: Resolver<
@@ -10247,6 +10505,12 @@ export type Origin_Snapshot_Max_FieldsResolvers<
     ContextType
   >;
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
+  owner_id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   share_id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   updated_at?: Resolver<
     Maybe<ResolversTypes['timestamptz']>,
@@ -10267,6 +10531,12 @@ export type Origin_Snapshot_Min_FieldsResolvers<
     ContextType
   >;
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
+  owner_id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   share_id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   updated_at?: Resolver<
     Maybe<ResolversTypes['timestamptz']>,
@@ -10319,6 +10589,12 @@ export type Origin_SourceResolvers<
     Partial<Origin_SourceLocationArgs>
   >;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  organization?: Resolver<
+    ResolversTypes['origin_organization'],
+    ParentType,
+    ContextType
+  >;
+  organization_id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   owner?: Resolver<ResolversTypes['origin_user'], ParentType, ContextType>;
   owner_id?: Resolver<ResolversTypes['uuid'], ParentType, ContextType>;
   shares?: Resolver<
@@ -10333,7 +10609,7 @@ export type Origin_SourceResolvers<
     ContextType,
     Partial<Origin_SourceShares_AggregateArgs>
   >;
-  size?: Resolver<ResolversTypes['bigint'], ParentType, ContextType>;
+  size?: Resolver<Maybe<ResolversTypes['bigint']>, ParentType, ContextType>;
   storage_connection_info?: Resolver<
     ResolversTypes['jsonb'],
     ParentType,
@@ -10459,6 +10735,11 @@ export type Origin_Source_Max_FieldsResolvers<
   >;
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
   owner_id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   size?: Resolver<Maybe<ResolversTypes['bigint']>, ParentType, ContextType>;
   storage_type?: Resolver<
@@ -10497,6 +10778,11 @@ export type Origin_Source_Min_FieldsResolvers<
   >;
   id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  organization_id?: Resolver<
+    Maybe<ResolversTypes['uuid']>,
+    ParentType,
+    ContextType
+  >;
   owner_id?: Resolver<Maybe<ResolversTypes['uuid']>, ParentType, ContextType>;
   size?: Resolver<Maybe<ResolversTypes['bigint']>, ParentType, ContextType>;
   storage_type?: Resolver<
@@ -11980,7 +12266,6 @@ export interface UuidScalarConfig
 
 export type Resolvers<ContextType = any> = {
   bigint?: GraphQLScalarType;
-  json?: GraphQLScalarType;
   jsonb?: GraphQLScalarType;
   mutation_root?: Mutation_RootResolvers<ContextType>;
   origin_credential?: Origin_CredentialResolvers<ContextType>;

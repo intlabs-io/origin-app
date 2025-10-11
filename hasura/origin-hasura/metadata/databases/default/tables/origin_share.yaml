@@ -2,6 +2,9 @@ table:
   name: share
   schema: origin
 object_relationships:
+  - name: organization
+    using:
+      foreign_key_constraint_on: organization_id
   - name: source
     using:
       foreign_key_constraint_on: source_id
@@ -27,3 +30,102 @@ array_relationships:
         table:
           name: user__share
           schema: origin
+insert_permissions:
+  - role: stytch_member
+    permission:
+      check:
+        _and:
+          - organization_id:
+              _eq: X-Hasura-Organization-Id
+          - source:
+              _and:
+                - owner_id:
+                    _eq: X-Hasura-User-Id
+                - organization_id:
+                    _eq: X-Hasura-Organization-Id
+      set:
+        organization_id: x-hasura-Organization-Id
+      columns:
+        - share_index
+        - location
+        - transform_config
+        - name
+        - organization_id
+        - preview_url
+        - id
+        - source_id
+    comment: ""
+select_permissions:
+  - role: nextjs
+    permission:
+      columns:
+        - share_index
+        - location
+        - transform_config
+        - name
+        - preview_url
+        - id
+        - organization_id
+        - source_id
+      filter: {}
+      allow_aggregations: true
+    comment: ""
+  - role: stytch_member
+    permission:
+      columns:
+        - share_index
+        - location
+        - transform_config
+        - name
+        - organization_id
+        - preview_url
+        - id
+        - source_id
+      filter:
+        _or:
+          - _and:
+              - organization_id:
+                  _eq: X-Hasura-Organization-Id
+              - source:
+                  owner_id:
+                    _eq: X-Hasura-User-Id
+          - _and:
+              - organization_id:
+                  _eq: X-Hasura-Organization-Id
+              - _or:
+                  - user__shares:
+                      user_id:
+                        _eq: X-Hasura-User-Id
+                  - group__shares:
+                      group:
+                        user__groups:
+                          user_id:
+                            _eq: X-Hasura-User-Id
+      allow_aggregations: true
+    comment: ""
+update_permissions:
+  - role: stytch_member
+    permission:
+      columns:
+        - share_index
+        - location
+        - transform_config
+        - name
+        - organization_id
+        - preview_url
+        - id
+        - source_id
+      filter:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+      check:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+    comment: ""
+delete_permissions:
+  - role: stytch_member
+    permission:
+      filter:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+    comment: ""

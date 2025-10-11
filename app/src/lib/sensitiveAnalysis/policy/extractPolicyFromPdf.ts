@@ -2,7 +2,7 @@
 
 import { SchemaType, VertexAI } from '@google-cloud/vertexai';
 
-import { getGraphqlSdk } from '@/lib/graphql';
+import { getM2MGraphqlSdk } from '@/lib/graphql';
 import { extractTextFromVertexAIResponse } from '@/lib/sensitiveAnalysis/vertexAiHelpers';
 
 import { PolicyExtractResponse, PolicyExtractResultSchema } from './types';
@@ -47,7 +47,7 @@ export async function extractPolicyFromPdf(
   pdfBuffer: Buffer,
   policyId: string,
 ): Promise<PolicyExtractResponse> {
-  const sdk = getGraphqlSdk();
+  const sdk = await getM2MGraphqlSdk();
   try {
     // Step 1: Process PDF directly with Vertex AI Gemini
     const base64Data = pdfBuffer.toString('base64');

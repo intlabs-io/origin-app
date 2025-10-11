@@ -60,7 +60,6 @@ export const DatabaseSourceForm = ({ source }: { source?: SourceFragment }) => {
             name: formData.name,
             description: formData.description,
             storage_type: StorageType.RDB,
-            owner_id: user.id,
             type: SourceType.SQL,
             credential_id: formData.credentialId,
             storage_connection_info: {

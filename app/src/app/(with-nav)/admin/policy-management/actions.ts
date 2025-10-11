@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 
-import { getGraphqlSdk } from '@/lib/graphql';
+import { getBackendUserGraphqlSdk } from '@/lib/graphql';
 import { extractPolicyFromPdf } from '@/lib/sensitiveAnalysis/policy/extractPolicyFromPdf';
 import { extractPolicyFromUrl } from '@/lib/sensitiveAnalysis/policy/extractPolicyFromUrl';
 import { fromErrorToFormState } from '@/lib/utils/fromErrorToFormState';
@@ -51,7 +51,7 @@ export async function createPolicyFromScrape(data: Record<string, string>) {
   }
 
   try {
-    const sdk = getGraphqlSdk();
+    const sdk = await getBackendUserGraphqlSdk();
 
     // Create policy using GraphQL UpsertPolicy mutation
     const policy = await sdk.UpsertPolicy({
@@ -123,7 +123,7 @@ export async function createPolicyFromImport(formData: FormData) {
     }
     const pdfBuffer = Buffer.from(arrayBuffer);
 
-    const sdk = getGraphqlSdk();
+    const sdk = await getBackendUserGraphqlSdk();
 
     // Create policy using GraphQL UpsertPolicy mutation
     const policy = await sdk.UpsertPolicy({
@@ -171,7 +171,7 @@ export const updatePolicy = async (policy: Policy, locationId?: string) => {
     )) || undefined;
 
   try {
-    const sdk = getGraphqlSdk();
+    const sdk = await getBackendUserGraphqlSdk();
 
     // Update policy using GraphQL UpdatePolicy mutation
     await sdk.UpdatePolicy({
@@ -200,7 +200,7 @@ export const updatePolicy = async (policy: Policy, locationId?: string) => {
 
 export const deletePolicy = async (id: string) => {
   try {
-    const sdk = getGraphqlSdk();
+    const sdk = await getBackendUserGraphqlSdk();
 
     // Delete policy using GraphQL DeletePolicy mutation
     await sdk.DeletePolicy({

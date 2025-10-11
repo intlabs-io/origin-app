@@ -85,7 +85,6 @@ export const FileSourceForm = ({ source }: { source?: SourceFragment }) => {
             name: formData.name,
             description: formData.description,
             storage_type: StorageType.FILE,
-            owner_id: user.id,
             type,
             storage_connection_info: uploadInfo,
             size: uploadedFile.size,
@@ -105,7 +104,6 @@ export const FileSourceForm = ({ source }: { source?: SourceFragment }) => {
             name: formData.name,
             description: formData.description,
             storage_type: source.storage_type,
-            owner_id: source.owner.id,
             type: source.type,
             storage_connection_info: source.storage_connection_info,
             size: source.size,
@@ -210,7 +208,7 @@ export const FileSourceForm = ({ source }: { source?: SourceFragment }) => {
           'absolute top-0 left-0 bottom-0 right-0 z-10',
           'transition-opacity opacity-0 pointer-events-none',
           isBeingDraggedOver && 'opacity-[0.9] pointer-events-auto',
-          'bg-secondary flex items-center justify-center',
+          'bg-primary flex items-center justify-center',
         )}
       >
         <span className="text-xl text-neutral-100">Drop Files Here</span>

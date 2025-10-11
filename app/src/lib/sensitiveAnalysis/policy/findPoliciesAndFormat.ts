@@ -1,4 +1,4 @@
-import { getGraphqlSdk } from '@/lib/graphql';
+import { getM2MGraphqlSdk } from '@/lib/graphql';
 import { PolicyFragment } from '@/lib/graphql/sdk';
 
 /**
@@ -22,7 +22,7 @@ export const findPoliciesAndFormat = async (
   }
 
   try {
-    const sdk = getGraphqlSdk();
+    const sdk = await getM2MGraphqlSdk();
 
     // Fetch policies from GraphQL
     const result = await sdk.GetPoliciesByIds({

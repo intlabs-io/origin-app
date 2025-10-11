@@ -18,7 +18,10 @@ export default function Modal({
 }) {
   return (
     <>
-      <OriginButton onClick={() => setIsModalOpen(true)}>
+      <OriginButton
+        buttonStyle="dark-primary"
+        onClick={() => setIsModalOpen(true)}
+      >
         Launch Sensitive Analysis
       </OriginButton>
 

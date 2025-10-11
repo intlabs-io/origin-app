@@ -1,6 +1,10 @@
 table:
   name: role
   schema: origin
+object_relationships:
+  - name: organization
+    using:
+      foreign_key_constraint_on: organization_id
 array_relationships:
   - name: user__roles
     using:
@@ -9,3 +13,63 @@ array_relationships:
         table:
           name: user__role
           schema: origin
+insert_permissions:
+  - role: stytch_admin
+    permission:
+      check:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+      set:
+        organization_id: X-Hasura-Organization-Id
+      columns:
+        - name
+        - organization_id
+        - created_at
+        - updated_at
+        - id
+select_permissions:
+  - role: stytch_admin
+    permission:
+      columns:
+        - name
+        - organization_id
+        - created_at
+        - updated_at
+        - id
+      filter:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+    comment: ""
+  - role: stytch_member
+    permission:
+      columns:
+        - name
+        - organization_id
+        - created_at
+        - updated_at
+        - id
+      filter: {}
+    comment: ""
+update_permissions:
+  - role: stytch_admin
+    permission:
+      columns:
+        - name
+        - organization_id
+        - created_at
+        - updated_at
+        - id
+      filter:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+      check:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+    comment: ""
+delete_permissions:
+  - role: stytch_admin
+    permission:
+      filter:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+    comment: ""

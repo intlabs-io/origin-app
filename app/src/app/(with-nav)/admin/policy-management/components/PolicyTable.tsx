@@ -37,7 +37,7 @@ export default function PolicyTable() {
               <td>
                 <div className="flex items-center w-[88px]">
                   {row.status === PolicyStatus.Pending && (
-                    <div className="flex items-center justify-center gap-1 bg-secondary-tint dark:bg-secondary hover:bg-secondary-tint/80 dark:hover:bg-secondary/80 opacity-70 text-foreground p-2 rounded-md text-xs whitespace-nowrap w-[88px]">
+                    <div className="flex items-center justify-center gap-1 bg-primary-tint dark:bg-primary hover:bg-primary-tint/80 dark:hover:bg-primary/80 opacity-70 text-foreground p-2 rounded-md text-xs whitespace-nowrap w-[88px]">
                       Processing...
                     </div>
                   )}

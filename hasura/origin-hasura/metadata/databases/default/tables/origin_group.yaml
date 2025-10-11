@@ -1,6 +1,10 @@
 table:
   name: group
   schema: origin
+object_relationships:
+  - name: organization
+    using:
+      foreign_key_constraint_on: organization_id
 array_relationships:
   - name: group__shares
     using:
@@ -16,3 +20,84 @@ array_relationships:
         table:
           name: user__group
           schema: origin
+insert_permissions:
+  - role: stytch_admin
+    permission:
+      check:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+      set:
+        organization_id: X-Hasura-Organization-Id
+      columns:
+        - description
+        - name
+        - organization_id
+        - created_at
+        - updated_at
+        - id
+    comment: ""
+select_permissions:
+  - role: nextjs
+    permission:
+      columns:
+        - description
+        - name
+        - created_at
+        - updated_at
+        - id
+        - organization_id
+      filter: {}
+      allow_aggregations: true
+    comment: ""
+  - role: stytch_admin
+    permission:
+      columns:
+        - description
+        - name
+        - organization_id
+        - created_at
+        - updated_at
+        - id
+      filter:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+      allow_aggregations: true
+    comment: ""
+  - role: stytch_member
+    permission:
+      columns:
+        - description
+        - name
+        - organization_id
+        - created_at
+        - updated_at
+        - id
+      filter:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+      allow_aggregations: true
+    comment: ""
+update_permissions:
+  - role: stytch_admin
+    permission:
+      columns:
+        - description
+        - name
+        - organization_id
+        - created_at
+        - updated_at
+        - id
+      filter:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+      check:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+    comment: ""
+delete_permissions:
+  - role: stytch_admin
+    permission:
+      filter:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+    comment: ""

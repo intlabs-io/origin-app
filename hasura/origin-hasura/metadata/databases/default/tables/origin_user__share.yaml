@@ -8,3 +8,81 @@ object_relationships:
   - name: user
     using:
       foreign_key_constraint_on: user_id
+insert_permissions:
+  - role: stytch_member
+    permission:
+      check:
+        _and:
+          - user:
+              user__organizations:
+                organization_id:
+                  _eq: X-Hasura-Organization-Id
+          - share:
+              _and:
+                - organization_id:
+                    _eq: X-Hasura-Organization-Id
+                - source:
+                    owner_id:
+                      _eq: X-Hasura-User-Id
+      columns:
+        - id
+        - permission_level
+        - share_id
+        - user_id
+    comment: ""
+select_permissions:
+  - role: nextjs
+    permission:
+      columns:
+        - permission_level
+        - created_at
+        - updated_at
+        - id
+        - share_id
+        - user_id
+      filter: {}
+      allow_aggregations: true
+    comment: ""
+  - role: stytch_member
+    permission:
+      columns:
+        - created_at
+        - id
+        - permission_level
+        - share_id
+        - updated_at
+        - user_id
+      filter:
+        _or:
+          - _and:
+              - share:
+                  organization_id:
+                    _eq: X-Hasura-Organization-Id
+              - user_id:
+                  _eq: X-Hasura-User-Id
+          - share:
+              _and:
+                - organization_id:
+                    _eq: X-Hasura-Organization-Id
+                - source:
+                    owner_id:
+                      _eq: X-Hasura-User-Id
+      allow_aggregations: true
+    comment: ""
+delete_permissions:
+  - role: stytch_member
+    permission:
+      filter:
+        _and:
+          - user:
+              user__organizations:
+                organization_id:
+                  _eq: X-Hasura-Organization-Id
+          - share:
+              _and:
+                - organization_id:
+                    _eq: X-Hasura-Organization-Id
+                - source:
+                    owner_id:
+                      _eq: X-Hasura-User-Id
+    comment: ""

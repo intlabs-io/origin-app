@@ -58,7 +58,7 @@ export const OriginInput = forwardRef<HTMLInputElement, OriginInputProps>(
             'px-2 py-2 min-w-[64px]', // flex, size and spacing
             'text-sm bg-background', // basics
             'rounded border', // border
-            'focus:outline-2 focus:outline-secondary focus:z-100', // focus
+            'focus:outline-2 focus:outline-primary focus:z-100', // focus
             'disabled:opacity-50 disabled:cursor-not-allowed', // disabled
             error ? 'border-danger' : 'border-neutral-300',
             inputClassName,

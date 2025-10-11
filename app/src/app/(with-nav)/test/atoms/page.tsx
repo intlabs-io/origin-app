@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { OriginButton, SmallXButton } from '@/components/atoms/OriginButton';
+import { OriginButton } from '@/components/atoms/OriginButton';
 import { OriginCheckbox } from '@/components/atoms/OriginCheckbox';
 import {
   IOriginComboboxItem,
@@ -18,13 +18,6 @@ import {
 } from '@/components/atoms/OriginSelect';
 import Spinner from '@/components/atoms/Spinner';
 import TextArea from '@/components/atoms/TextArea';
-import BoxSkeleton from '@/components/atoms/skeleton/BoxSkeleton';
-import DocumentSkeleton from '@/components/atoms/skeleton/DocumentSkeleton';
-import PreviewStructuredSkeleton from '@/components/atoms/skeleton/PreviewStructuredSkeleton';
-import PreviewUnstructuredSkeleton from '@/components/atoms/skeleton/PreviewUnstructuredSkeleton';
-import PreviewXlsxSkeleton from '@/components/atoms/skeleton/PreviewXlsxSkeleton';
-import RowSkeleton from '@/components/atoms/skeleton/RowSkeleton';
-import StatCardSkeleton from '@/components/atoms/skeleton/StatCardSkeleton';
 
 export default function Home() {
   // State for interactive components
@@ -63,11 +56,31 @@ export default function Home() {
         <div className="space-y-4">
           <div className="flex gap-4 flex-wrap">
             <OriginButton buttonStyle="primary">Primary Button</OriginButton>
+            <OriginButton buttonStyle="dark-primary">
+              Dark Primary Button
+            </OriginButton>
             <OriginButton buttonStyle="secondary">
               Secondary Button
             </OriginButton>
             <OriginButton buttonStyle="danger">Danger Button</OriginButton>
             <OriginButton buttonStyle="success">Success Button</OriginButton>
+          </div>
+          <div className="flex gap-4 flex-wrap">
+            <OriginButton buttonStyle="primary" disabled>
+              Disabled Primary
+            </OriginButton>
+            <OriginButton buttonStyle="dark-primary" disabled>
+              Disabled Dark Primary
+            </OriginButton>
+            <OriginButton buttonStyle="secondary" disabled>
+              Disabled Secondary
+            </OriginButton>
+            <OriginButton buttonStyle="danger" disabled>
+              Disabled Danger
+            </OriginButton>
+            <OriginButton buttonStyle="success" disabled>
+              Disabled Success
+            </OriginButton>
           </div>
           <div className="flex gap-4 flex-wrap">
             <OriginButton buttonStyle="primary" transparent>
@@ -84,14 +97,18 @@ export default function Home() {
             </OriginButton>
           </div>
           <div className="flex gap-4 flex-wrap">
-            <OriginButton buttonStyle="primary" disabled>
-              Disabled Primary
+            <OriginButton buttonStyle="primary" disabled transparent>
+              Disabled T Primary
             </OriginButton>
-            <OriginButton buttonStyle="secondary" disabled>
-              Disabled Secondary
+            <OriginButton buttonStyle="secondary" disabled transparent>
+              Disabled T Secondary
             </OriginButton>
-            <OriginButton buttonStyle="circle">⚙</OriginButton>
-            <SmallXButton title="Close button" />
+            <OriginButton buttonStyle="danger" disabled transparent>
+              Disabled T Danger
+            </OriginButton>
+            <OriginButton buttonStyle="success" disabled transparent>
+              Disabled T Success
+            </OriginButton>
           </div>
           <div className="flex gap-4">
             <OriginButton href="#" buttonStyle="primary">
@@ -274,55 +291,6 @@ export default function Home() {
             Hover to see error popover →
           </span>
           <OriginInputErrorPopover error="This is an example error message" />
-        </div>
-      </section>
-
-      {/* Skeleton Section */}
-      <section className="mb-12">
-        <h2 className="text-2xl font-semibold mb-4">Skeleton Components</h2>
-        <div className="space-y-8">
-          <div>
-            <h3 className="text-lg font-medium mb-2">Box Skeleton</h3>
-            <div className="w-64">
-              <BoxSkeleton />
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-medium mb-2">Row Skeleton</h3>
-            <RowSkeleton />
-          </div>
-
-          <div>
-            <h3 className="text-lg font-medium mb-2">Stat Card Skeleton</h3>
-            <div className="w-64">
-              <StatCardSkeleton />
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-medium mb-2">Document Skeleton</h3>
-            <DocumentSkeleton />
-          </div>
-
-          <div>
-            <h3 className="text-lg font-medium mb-2">
-              Preview Structured Skeleton
-            </h3>
-            <PreviewStructuredSkeleton />
-          </div>
-
-          <div>
-            <h3 className="text-lg font-medium mb-2">
-              Preview Unstructured Skeleton
-            </h3>
-            <PreviewUnstructuredSkeleton />
-          </div>
-
-          <div>
-            <h3 className="text-lg font-medium mb-2">Preview XLSX Skeleton</h3>
-            <PreviewXlsxSkeleton />
-          </div>
         </div>
       </section>
     </div>

@@ -30,6 +30,19 @@ select_permissions:
         - user_id
       filter: {}
     comment: ""
+  - role: stytch_member
+    permission:
+      columns:
+        - external_auth_id
+        - created_at
+        - id
+        - organization_id
+        - user_id
+      filter:
+        organization_id:
+          _eq: X-Hasura-Organization-Id
+      allow_aggregations: true
+    comment: ""
 update_permissions:
   - role: nextjs
     permission:

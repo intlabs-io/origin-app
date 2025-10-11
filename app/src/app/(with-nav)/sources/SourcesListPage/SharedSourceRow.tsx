@@ -53,7 +53,7 @@ export const SharedSourceRow = ({ share }: { share: ShareFragment }) => {
       <td>
         <div className="flex z-100">
           <Popover>
-            <PopoverButton className="outline-none data-active:outline-none data-active:text-secondary hover:text-secondary">
+            <PopoverButton className="outline-none data-active:outline-none data-active:text-primary hover:text-primary">
               <span className="whitespace-nowrap">Shared to you</span>
             </PopoverButton>
             <PopoverPanel
@@ -61,7 +61,7 @@ export const SharedSourceRow = ({ share }: { share: ShareFragment }) => {
               className={cn(
                 'flex flex-col', // flex
                 'bg-background p-2 overflow-hidden z-10', // basics
-                'rounded border border-secondary shadow-lg', // border and shadow
+                'rounded border border-primary shadow-lg', // border and shadow
               )}
             >
               {whyAmISeeingThis}

@@ -113,6 +113,7 @@ export function Body({
             />
             <div className="flex gap-x-2 items-center">
               <OriginButton
+                buttonStyle="dark-primary"
                 disabled={
                   currentIsLoading || (currentRules && currentRules.length > 0)
                 }
