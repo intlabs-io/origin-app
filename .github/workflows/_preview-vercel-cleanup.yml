@@ -1,0 +1,44 @@
+name: Clean Up Vercel Preview Environment
+
+on:
+  workflow_call:
+    inputs:
+      branch_name:
+        required: true
+        type: string
+        
+jobs:
+  cleanup-vercel-env:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Remove Vercel environment variables
+        run: |
+          echo "Removing environment variables for branch: ${{ inputs.branch_name }}"
+
+          # Filter environment variables by branch name and extract IDs
+          ENV_VARS_TO_REMOVE=$(curl -s -H "Authorization: Bearer ${{ secrets.VERCEL_API_TOKEN }}" \
+              "https://api.vercel.com/v10/projects/${{ vars.VERCEL_PROJECT_ID }}/env" | \
+              jq -r --arg branch "${{ inputs.branch_name }}" \
+              '.envs[]? | select(.gitBranch == $branch) | .id')
+
+          if [ "$ENV_VARS_TO_REMOVE" != "" ] && [ "$ENV_VARS_TO_REMOVE" != "null" ]; then
+              # Remove each environment variable using the API
+              echo "$ENV_VARS_TO_REMOVE" | while read -r env_var; do
+                  if [ -n "$env_var" ]; then    
+                      # Delete the environment variable using Vercel API
+                      DELETE_RESPONSE=$(curl -s -X DELETE \
+                          -H "Authorization: Bearer ${{ secrets.VERCEL_API_TOKEN }}" \
+                          "https://api.vercel.com/v10/projects/${{ vars.VERCEL_PROJECT_ID }}/env/$env_var")
+                      
+                      if [ "$(echo "$DELETE_RESPONSE" | jq -r '.error')" = "null" ]; then
+                          echo "✓ Removed $env_var"
+                      else
+                          echo "✗ Failed to remove $env_var: $(echo "$DELETE_RESPONSE" | jq -r '.error.message')"
+                      fi
+                  fi
+              done
+          else
+          echo "No environment variables found for branch: ${{ inputs.branch_name }}"
+          fi

@@ -1,0 +1,187 @@
+fragment UserMin on origin_user {
+  __typename
+  id
+  name
+  email
+}
+
+fragment User on origin_user {
+  ...UserMin
+  created_at
+  updated_at
+
+  user__roles {
+    role {
+      id
+      name
+    }
+  }
+
+  user__groups {
+    group {
+      ...GroupMin
+    }
+  }
+
+  user__organizations {
+    id
+    external_auth_id
+    created_at
+    organization {
+      ...OrganizationMin
+    }
+  }
+
+  sourceMinimals: sources {
+    ...SourceMin
+  }
+
+  user__shares_aggregate {
+    aggregate {
+      count
+    }
+  }
+}
+
+fragment OrganizationMin on origin_organization {
+  __typename
+  id
+  external_auth_id
+  name
+  slug
+}
+
+fragment Organization on origin_organization {
+  ...OrganizationMin
+  created_at
+  updated_at
+
+  user__organizations {
+    id
+    external_auth_id
+    user {
+      ...UserMin
+    }
+  }
+}
+
+fragment SourceMin on origin_source {
+  __typename
+  id
+  created_at
+  updated_at
+  name
+  type
+  storage_type
+  storage_connection_info
+
+  owner {
+    ...UserMin
+  }
+
+  shares_aggregate {
+    aggregate {
+      count
+    }
+  }
+}
+
+fragment Source on origin_source {
+  ...SourceMin
+  description
+  size
+  location
+  credential_id
+
+  shares {
+    ...Share
+  }
+
+  credential {
+    ...Credential
+  }
+}
+
+fragment Share on origin_share {
+  __typename
+  id
+  name
+  preview_url
+  share_index
+  transform_config
+  location
+
+  source {
+    ...SourceMin
+  }
+
+  user__shares {
+    user {
+      ...UserMin
+    }
+  }
+
+  group__shares {
+    group {
+      ...GroupMin
+    }
+  }
+
+  snapshots {
+    ...Snapshot
+  }
+}
+
+fragment GroupMin on origin_group {
+  __typename
+  id
+  name
+  description
+}
+
+fragment Group on origin_group {
+  id
+  name
+  description
+
+  user__groups {
+    user {
+      ...UserMin
+    }
+  }
+
+  group__shares_aggregate {
+    aggregate {
+      count
+    }
+  }
+}
+
+fragment Credential on origin_credential {
+  __typename
+  id
+  name
+  description
+  type
+  resources
+}
+
+fragment Snapshot on origin_snapshot {
+  __typename
+  id
+  created_at
+  storage_connection_info
+  share_id
+  transform_config
+}
+
+fragment Policy on origin_policy {
+  __typename
+  id
+  name
+  status
+  location
+  documents
+  type
+  source
+}

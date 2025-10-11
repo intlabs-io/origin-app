@@ -1,0 +1,242 @@
+name: Update Vercel Preview Environment
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        required: true
+        type: string
+      branch_name:
+        required: true
+        type: string
+      lazy_lagoon_url:
+        required: false
+        type: string
+      xlsx_processor_url:
+        required: false
+        type: string
+      restructured_url:
+        required: false
+        type: string
+      steganography_url:
+        required: false
+        type: string
+      hasura_console_url:
+        required: false
+        type: string
+      hasura_graphql_endpoint:
+        required: false
+        type: string
+      hasura_websocket_endpoint:
+        required: false
+        type: string
+      hasura_admin_secret:
+        required: false
+        type: string
+      vercel_project_name:
+        required: true
+        type: string
+
+jobs:
+  update-vercel-env:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+
+      - name: Update Environment Variables via Vercel API
+        run: |
+          echo "Setting environment variables for branch: ${{ inputs.branch_name }}"
+          
+          # Get Vercel project ID from vercel.json
+          PROJECT_ID="${{ vars.VERCEL_PROJECT_ID }}"
+          
+          # Initialize space-delimited list of env vars set
+          ENV_VARS_SET=""
+          
+          # Function to set branch-specific environment variable via API
+          set_branch_env_var() {
+            local key=$1
+            local value=$2
+            local branch=$3
+            
+            if [ -n "$value" ] && [ "$value" != "null" ] && [ "$value" != "" ]; then
+              echo "Setting $key for branch: $branch"
+              
+              # Add to the list of env vars being set
+              if [ -z "$ENV_VARS_SET" ]; then
+                ENV_VARS_SET="$key"
+              else
+                ENV_VARS_SET="$ENV_VARS_SET $key"
+              fi
+              
+              # First, try to get existing branch-specific env var
+              EXISTING_ENV=$(curl -s -H "Authorization: Bearer ${{ secrets.VERCEL_API_TOKEN }}" \
+                "https://api.vercel.com/v10/projects/$PROJECT_ID/env" | \
+                jq -r --arg key "$key" --arg branch "$branch" \
+                '.envs[]? | select(.key == $key and .gitBranch == $branch) | .id')
+              
+              if [ -n "$EXISTING_ENV" ] && [ "$EXISTING_ENV" != "null" ]; then
+                # Update existing branch-specific environment variable
+                curl -s -X PATCH \
+                  -H "Authorization: Bearer ${{ secrets.VERCEL_API_TOKEN }}" \
+                  -H "Content-Type: application/json" \
+                  "https://api.vercel.com/v10/projects/$PROJECT_ID/env/$EXISTING_ENV" \
+                  -d "{\"value\":\"$value\"}"
+                echo "Updated existing branch-specific $key"
+              else
+                # Create new branch-specific environment variable
+                curl -s -X POST \
+                  -H "Authorization: Bearer ${{ secrets.VERCEL_API_TOKEN }}" \
+                  -H "Content-Type: application/json" \
+                  "https://api.vercel.com/v10/projects/$PROJECT_ID/env" \
+                  -d "{\"key\":\"$key\",\"value\":\"$value\",\"target\":[\"preview\"],\"type\":\"encrypted\",\"gitBranch\":\"$branch\"}"
+                echo "Created new branch-specific $key for $branch"
+              fi
+            fi
+          }
+          
+          # Set all the processor URLs for this specific branch
+          set_branch_env_var "ORIGIN_JSON_BASE_URL" "${{ inputs.lazy_lagoon_url }}/lazy-lagoon" "${{ inputs.branch_name }}"
+          set_branch_env_var "ORIGIN_XLSX_BASE_URL" "${{ inputs.xlsx_processor_url }}/xlsx-processor" "${{ inputs.branch_name }}"
+          set_branch_env_var "ORIGIN_PDF_BASE_URL" "${{ inputs.restructured_url }}/restructured-api" "${{ inputs.branch_name }}"
+          set_branch_env_var "ORIGIN_STEGANOGRAPHY_BASE_URL" "${{ inputs.steganography_url }}" "${{ inputs.branch_name }}"
+          # MIKE: because we branch off the staging environment, all the existing data expects the global prefix to be the same as the staging environment
+          # set_branch_env_var "S3_GLOBAL_PREFIX" "PR${{ inputs.pr_number }}" "${{ inputs.branch_name }}"
+          set_branch_env_var "NEXT_PUBLIC_HASURA_GRAPHQL_ENDPOINT" "${{ inputs.hasura_graphql_endpoint }}" "${{ inputs.branch_name }}"
+          set_branch_env_var "NEXT_PUBLIC_HASURA_WS_GRAPHQL_ENDPOINT" "${{ inputs.hasura_websocket_endpoint }}" "${{ inputs.branch_name }}"
+          set_branch_env_var "HASURA_ADMIN_SECRET" "${{ inputs.hasura_admin_secret }}" "${{ inputs.branch_name }}"
+          set_branch_env_var "NEXT_PUBLIC_PR_NUMBER" "${{ inputs.pr_number }}" "${{ inputs.branch_name }}"
+          
+          # Export the list of env vars set for use in the comment
+          echo "ENV_VARS_SET=$ENV_VARS_SET" >> $GITHUB_ENV
+          
+          echo "Environment variables updated successfully"
+
+      - name: Trigger Vercel Redeploy
+        run: |
+          echo "Triggering redeploy for branch: ${{ inputs.branch_name }}"
+          
+          PROJECT_ID="${{ vars.VERCEL_PROJECT_ID }}"
+          
+          # Get the latest deployment for this branch and commit SHA
+          BRANCH_NAME="${{ inputs.branch_name }}"
+          VERCEL_PROJECT_ID="${{ vars.VERCEL_PROJECT_ID }}"
+          VERCEL_API_TOKEN="${{ secrets.VERCEL_API_TOKEN }}"
+
+          # Fetch the latest deployment for this branch
+          DEPLOYMENT_JSON=$(curl -s -H "Authorization: Bearer $VERCEL_API_TOKEN" \
+            "https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&meta-githubCommitRef=$BRANCH_NAME&limit=1")
+
+          DEPLOYMENT_ID=$(echo "$DEPLOYMENT_JSON" | jq -r '.deployments[0].uid')
+
+          if [ -z "$DEPLOYMENT_ID" ] || [ "$DEPLOYMENT_ID" = "null" ]; then
+            echo "No deployment found for branch $BRANCH_NAME and sha $COMMIT_SHA"
+            exit 1
+          fi
+
+          echo "Found deployment ID: $DEPLOYMENT_ID"
+
+          # Redeploy the deployment by hitting the redeploy endpoint
+          REDEPLOY_JSON=$(curl -s -X POST \
+            -H "Authorization: Bearer $VERCEL_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            "https://api.vercel.com/v13/deployments/" \
+            -d "{\"name\":\"origin\",\"project\":\"$PROJECT_ID\",\"deploymentId\":\"$DEPLOYMENT_ID\"}")
+
+          echo "Redeploy triggered for deployment $DEPLOYMENT_ID"
+          echo "DEPLOYMENT_ID=$DEPLOYMENT_ID" >> $GITHUB_ENV
+          echo "DEPLOYMENT_URL=$(echo "$REDEPLOY_JSON" | jq -r '.deployments[0].inspectorUrl')" >> $GITHUB_ENV
+
+      - name: Update shared preview comment with Vercel info
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = '${{ inputs.pr_number }}';
+            const projectName = '${{ inputs.vercel_project_name }}';
+            const deploymentUrl = process.env.DEPLOYMENT_URL;
+            const deploymentId = process.env.DEPLOYMENT_ID;
+            const branchName = '${{ inputs.branch_name }}';
+            const envVarsSet = process.env.ENV_VARS_SET || '';
+            
+            // Parse environment variables set
+            const envVarsList = envVarsSet.trim() ? envVarsSet.split(' ') : [];
+            const envVarsCount = envVarsList.length;
+            
+            // Create environment variables list for display
+            const envVarsDisplay = envVarsList.length > 0 
+              ? envVarsList.map(envVar => `- \`${envVar}\``).join('\n')
+              : '- No environment variables were set';
+            
+            // Create Vercel section content
+            const vercelSection = `### 🚀 Vercel Preview Deployment
+            Updated environment variables and triggered deployment for PR #${prNumber}
+
+            - **Deployment URL**: ${deploymentUrl || 'Not available'}
+            - **Deployment ID**: \`${deploymentId || 'Not available'}\`
+            - **Environment Variables**: ${envVarsCount} variables set
+
+            **Environment Variables Set:**
+            ${envVarsDisplay}`;
+            
+            // Shared comment identifier and markers
+            const commentIdentifier = '<!-- preview-environments-comment -->';
+            const processorsMarker = '<!-- PROCESSORS_SECTION -->';
+            const hasuraMarker = '<!-- HASURA_SECTION -->';
+            const vercelMarker = '<!-- VERCEL_SECTION -->';
+            
+            // Find existing shared comment
+            const comments = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: parseInt(prNumber),
+            });
+            
+            const sharedComment = comments.data.find(comment => 
+              comment.body && comment.body.includes(commentIdentifier)
+            );
+            
+            if (sharedComment) {
+              // Update Vercel section in existing comment
+              let updatedBody = sharedComment.body;
+              
+              // Replace or add Vercel section
+              const vercelRegex = new RegExp(`${vercelMarker}[\\s\\S]*?(?=---|$)`, 'g');
+              if (updatedBody.includes(vercelMarker)) {
+                updatedBody = updatedBody.replace(vercelRegex, `${vercelMarker}\n${vercelSection}\n\n`);
+              } else {
+                // Insert Vercel section after the header
+                updatedBody = updatedBody.replace(
+                  commentIdentifier,
+                  `${commentIdentifier}\n\n${vercelMarker}\n${vercelSection}\n\n---\n\n`
+                );
+              }
+              
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: sharedComment.id,
+                body: updatedBody,
+              });
+              console.log(`Updated Vercel section in shared preview comment (ID: ${sharedComment.id})`);
+            } else {
+              // Create new shared comment with Vercel section
+              const newCommentBody = `${commentIdentifier}
+              ## 🌟 Preview Environments for PR #${prNumber}
+
+              ${vercelMarker}
+              ${vercelSection}
+
+              ---
+              *Preview environments will be automatically cleaned up when the PR is closed.*`;
+              
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: parseInt(prNumber),
+                body: newCommentBody,
+              });
+              console.log('Created new shared preview comment with Vercel section');
+            }
+
+ 

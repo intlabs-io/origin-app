@@ -1,0 +1,68 @@
+name: Clean Up Hasura Preview
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        required: true
+        type: string
+
+jobs:
+  cleanup-hasura:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    steps:
+      - name: Delete Neon database branch
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch: preview/pr-${{ inputs.pr_number }}
+          api_key: ${{ secrets.NEON_API_KEY }}      
+      
+      - name: Delete Hasura Preview App
+        run: |
+          # Find and delete the Hasura preview app using direct API calls
+          PROJECT_NAME="intlabs-pr${{ inputs.pr_number }}"
+          
+          # Query to find project by name to get the tenant ID
+          PROJECTS_RESPONSE=$(curl -X POST https://data.pro.hasura.io/v1/graphql \
+            -H "Authorization: pat ${{ secrets.HASURA_CLOUD_ACCESS_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "query": "query { projects { id name tenant { id } } }"
+            }')
+          
+          # Find the project with matching name
+          TENANT_ID=$(echo $PROJECTS_RESPONSE | jq -r --arg name "$PROJECT_NAME" '.data.projects[] | select(.name == $name) | .tenant.id')
+          
+          if [ "$TENANT_ID" != "null" ] && [ -n "$TENANT_ID" ]; then
+            echo "Found tenant ID: $TENANT_ID for project: $PROJECT_NAME"
+            
+            # Delete the tenant
+            DELETE_RESPONSE=$(curl -X POST https://data.pro.hasura.io/v1/graphql \
+              -H "Authorization: pat ${{ secrets.HASURA_CLOUD_ACCESS_TOKEN }}" \
+              -H "Content-Type: application/json" \
+              -d '{
+                "query": "mutation deleteTenant($tenantId: uuid!) { deleteTenant(tenantId: $tenantId) { status } }",
+                "variables": {
+                  "tenantId": "'$TENANT_ID'"
+                }
+              }')
+            
+            DELETE_STATUS=$(echo $DELETE_RESPONSE | jq -r '.data.deleteTenant.status')
+            echo "Delete status: $DELETE_STATUS"
+            
+            if [ "$DELETE_STATUS" = "success" ]; then
+              echo "✓ Successfully deleted Hasura preview app"
+            else
+              echo "✗ Failed to delete Hasura preview app"
+              echo $DELETE_RESPONSE
+            fi
+          else
+            echo "Could not find tenant ID for project: $PROJECT_NAME"
+            echo "Available projects:"
+            echo $PROJECTS_RESPONSE | jq '.data.projects[] | {name: .name, id: .id}'
+          fi

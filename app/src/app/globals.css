@@ -1,0 +1,224 @@
+@import 'tailwindcss';
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Primary Palette */
+  --color-primary-50: #f0f6fb;
+  --color-primary-100: #d9e7f3;
+  --color-primary-200: #b8d4e9;
+  --color-primary-300: #97c1e0;
+  --color-primary-400: #73add6;
+  --color-primary-500: #5395cc;
+  --color-primary-600: #3e7fb9;
+  --color-primary-700: #3679b0;
+  --color-primary-800: #2a5684;
+  --color-primary-900: #1c364d;
+
+  /*color- Secondary Palette */
+  --color-secondary-50: #e6faf8;
+  --color-secondary-100: #c2f0ea;
+  --color-secondary-200: #99e3db;
+  --color-secondary-300: #6dd6cc;
+  --color-secondary-400: #44c8bc;
+  --color-secondary-500: #1ab9ac;
+  --color-secondary-600: #00aaa0;
+  --color-secondary-700: #00a398;
+  --color-secondary-800: #00786f;
+  --color-secondary-900: #004d47;
+
+  /*color- Danger Palette */
+  --color-danger-50: #fff5f2;
+  --color-danger-100: #f1d6c9;
+  --color-danger-200: #e7bfa9;
+  --color-danger-300: #dfa889;
+  --color-danger-400: #d58e68;
+  --color-danger-500: #cb744a;
+  --color-danger-600: #be5f38;
+  --color-danger-700: #c05430;
+  --color-danger-800: #8d3f22;
+  --color-danger-900: #5c2a18;
+
+  /*color- Warning Palette */
+  --color-warning-50: #fff9eb;
+  --color-warning-100: #fcefc9;
+  --color-warning-200: #f8e39f;
+  --color-warning-300: #f3d776;
+  --color-warning-400: #edc94d;
+  --color-warning-500: #e6b927;
+  --color-warning-600: #d9a716;
+  --color-warning-700: #be890e;
+  --color-warning-800: #8f6710;
+  --color-warning-900: #5f440e;
+
+  /*color- Success Palette */
+  --color-success-50: #f0faf5;
+  --color-success-100: #d7efe0;
+  --color-success-200: #c3e7d3;
+  --color-success-300: #a6d9bc;
+  --color-success-400: #87c9a3;
+  --color-success-500: #68b98a;
+  --color-success-600: #4fa978;
+  --color-success-700: #30825f;
+  --color-success-800: #255b44;
+  --color-success-900: #163528;
+
+  /* Gray scale */
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f4f4f5;
+  --color-gray-200: #e4e4e7;
+  --color-gray-300: #d4d4d8;
+  --color-gray-400: #a1a1aa;
+  --color-gray-500: #71717a;
+  --color-gray-600: #52525b;
+  --color-gray-700: #3f3f46;
+  --color-gray-800: #27272a;
+  --color-gray-900: #181818;
+
+  /* Primary colors */
+  --color-primary: var(--color-primary-700);
+  --color-primary-disabled: color-mix(
+    in srgb,
+    var(--color-primary-700) 50%,
+    transparent 50%
+  );
+  --color-primary-tint: var(--color-primary-400);
+  --color-primary-shade: var(--color-primary-500);
+
+  /* Dark Primary colors */
+  --color-dark-primary: var(--color-primary-900);
+  --color-dark-primary-disabled: color-mix(
+    in srgb,
+    var(--color-primary-900) 50%,
+    transparent 50%
+  );
+  --color-dark-primary-tint: var(--color-primary-600);
+  --color-dark-primary-shade: var(--color-primary-800);
+
+  /* Secondary colors */
+  --color-secondary: var(--color-secondary-700);
+  --color-secondary-disabled: color-mix(
+    in srgb,
+    var(--color-secondary-700) 50%,
+    transparent 50%
+  );
+  --color-secondary-tint: var(--color-secondary-400);
+  --color-secondary-shade: var(--color-secondary-500);
+
+  /* Danger colors */
+  --color-danger: var(--color-danger-700);
+  --color-danger-disabled: color-mix(
+    in srgb,
+    var(--color-danger-700) 50%,
+    transparent 50%
+  );
+  --color-danger-tint: var(--color-danger-200);
+  --color-danger-shade: var(--color-danger-400);
+
+  /* Success colors */
+  --color-success: var(--color-success-700);
+  --color-success-disabled: color-mix(
+    in srgb,
+    var(--color-success-700) 50%,
+    transparent 50%
+  );
+  --color-success-tint: var(--color-success-400);
+  --color-success-shade: var(--color-success-600);
+
+  /* colors defined by light/dark layers */
+  /* they must be referenced in the theme to generate utility classes */
+
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+
+  /* Gray scale */
+  --color-neutral-50: var(--color-neutral-50);
+  --color-neutral-100: var(--color-neutral-100);
+  --color-neutral-200: var(--color-neutral-200);
+  --color-neutral-300: var(--color-neutral-300);
+  --color-neutral-400: var(--color-neutral-400);
+  --color-neutral-500: var(--color-neutral-500);
+  --color-neutral-600: var(--color-neutral-600);
+  --color-neutral-700: var(--color-neutral-700);
+  --color-neutral-800: var(--color-neutral-800);
+  --color-neutral-900: var(--color-neutral-900);
+
+  --color-neutral: var(--color-neutral);
+  --color-neutral-disabled: var(--color-neutral-disabled);
+  --color-neutral-tint: var(--color-neutral-tint);
+  --color-neutral-shade: var(--color-neutral-shade);
+  --color-neutral-contrast: var(--color-neutral-contrast);
+}
+
+@layer base {
+  [data-theme='light'] {
+    --color-background: var(--color-gray-50);
+    --color-foreground: var(--color-gray-900);
+
+    /* Gray scale */
+    --color-neutral-50: var(--color-gray-50);
+    --color-neutral-100: var(--color-gray-100);
+    --color-neutral-200: var(--color-gray-200);
+    --color-neutral-300: var(--color-gray-300);
+    --color-neutral-400: var(--color-gray-400);
+    --color-neutral-500: var(--color-gray-500);
+    --color-neutral-600: var(--color-gray-600);
+    --color-neutral-700: var(--color-gray-700);
+    --color-neutral-800: var(--color-gray-800);
+    --color-neutral-900: var(--color-gray-900);
+
+    --color-neutral: var(--color-gray-500);
+    --color-neutral-disabled: var(--color-gray-300);
+    --color-neutral-tint: var(--color-gray-400);
+    --color-neutral-shade: var(--color-gray-600);
+    --color-neutral-contrast: var(--color-gray-50);
+  }
+
+  [data-theme='dark'] {
+    --color-background: var(--color-gray-900);
+    --color-foreground: var(--color-gray-50);
+
+    /* Gray scale */
+    --color-neutral-50: var(--color-gray-900);
+    --color-neutral-100: var(--color-gray-800);
+    --color-neutral-200: var(--color-gray-700);
+    --color-neutral-300: var(--color-gray-600);
+    --color-neutral-400: var(--color-gray-500);
+    --color-neutral-500: var(--color-gray-400);
+    --color-neutral-600: var(--color-gray-300);
+    --color-neutral-700: var(--color-gray-200);
+    --color-neutral-800: var(--color-gray-100);
+    --color-neutral-900: var(--color-gray-50);
+
+    --color-neutral: var(--color-gray-400);
+    --color-neutral-disabled: var(--color-gray-300);
+    --color-neutral-tint: var(--color-gray-400);
+    --color-neutral-shade: var(--color-gray-600);
+    --color-neutral-contrast: var(--color-gray-100);
+  }
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Custom variants for headlessui components */
+@custom-variant data-open (&[data-headlessui-state~="open"]);
+@custom-variant group-data-open (.group[data-headlessui-state~="open"] &);
+
+@custom-variant data-selected (&[data-headlessui-state~="selected"]);
+@custom-variant group-data-selected (.group[data-headlessui-state~="selected"] &);
+
+@custom-variant data-active (&[data-headlessui-state~="active"]);
+@custom-variant group-data-active (.group[data-headlessui-state~="active"] &);
+
+@custom-variant data-checked (&[data-headlessui-state~="checked"]);
+@custom-variant group-data-checked (.group[data-headlessui-state~="checked"] &);
+
+@custom-variant data-focus (&[data-headlessui-state~="focus"]);
+@custom-variant group-data-focus (.group[data-headlessui-state~="focus"] &);
+
+/* control dark mode with next-theme data-theme attribute */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));

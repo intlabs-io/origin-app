@@ -1,0 +1,123 @@
+query GetUser($email: String!) {
+  origin_user(where: { email: { _eq: $email } }) {
+    ...User
+  }
+}
+
+query getUsersOnlyAssociatedWithOrganization(
+  $organizationExternalAuthId: String!
+) {
+  origin_user(
+    where: {
+      _and: [
+        {
+          user__organizations: {
+            organization: {
+              external_auth_id: { _eq: $organizationExternalAuthId }
+            }
+          }
+        }
+        { user__organizations_aggregate: { count: { predicate: { _eq: 1 } } } }
+      ]
+    }
+  ) {
+    ...UserMin
+  }
+}
+
+query GetShare($id: uuid!) {
+  origin_share_by_pk(id: $id) {
+    ...Share
+  }
+}
+
+query GetSource($id: uuid!) {
+  origin_source_by_pk(id: $id) {
+    ...Source
+  }
+}
+
+query GetSources {
+  origin_source {
+    ...SourceMin
+  }
+}
+
+query GetSharesForUser($userId: uuid!) {
+  origin_share(
+    where: {
+      _or: [
+        {
+          group__shares: {
+            group: { user__groups: { user_id: { _eq: $userId } } }
+          }
+        }
+        { user__shares: { user_id: { _eq: $userId } } }
+      ]
+    }
+  ) {
+    ...Share
+  }
+}
+
+query GetUsers {
+  origin_user {
+    ...UserMin
+  }
+}
+
+query GetUsersWithGroups {
+  origin_user {
+    ...UserMin
+    user__groups {
+      group {
+        ...GroupMin
+      }
+    }
+  }
+}
+
+query GetGroups {
+  origin_group {
+    ...GroupMin
+  }
+}
+
+query GetCredential($id: uuid!) {
+  origin_credential_by_pk(id: $id) {
+    ...Credential
+  }
+}
+
+query GetCredentials {
+  origin_credential {
+    ...Credential
+  }
+}
+
+query GetSnapshot($id: uuid!) {
+  origin_snapshot_by_pk(id: $id) {
+    ...Snapshot
+    share {
+      ...Share
+    }
+  }
+}
+
+query GetPolicy($id: uuid!) {
+  origin_policy_by_pk(id: $id) {
+    ...Policy
+  }
+}
+
+query GetPolicies {
+  origin_policy {
+    ...Policy
+  }
+}
+
+query GetPoliciesByIds($ids: [uuid!]!) {
+  origin_policy(where: { id: { _in: $ids } }) {
+    ...Policy
+  }
+}

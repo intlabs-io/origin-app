@@ -1,0 +1,40 @@
+# Project Directories
+.devops/
+.github/
+.husky/
+.vscode/
+benthos/*.yaml
+forward-auth/
+
+# Files that prettier doesn't understand
+.env
+.env.local
+*.tpl
+.gitignore
+.npmrc
+.lintstagedrc.json
+Dockerfile
+docker-compose.yml
+README.md
+package.json
+
+# Generated Files
+.npm/
+*.min.js
+dist.css*
+package-lock.json
+node_modules/
+
+# frontend/.prettierignore
+frontend/.next/
+frontend/public/
+frontend/playwright-report/
+
+# These don't work for unknown reasons - "Unexpected token" error
+frontend/lib/api/APIClient.ts
+frontend/jotai/atoms.ts
+
+# backend/.prettierignore
+backend/src/migrations/
+backend/dist
+

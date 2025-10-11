@@ -1,0 +1,251 @@
+name: Main Branch Deployment (Production & NonProd)
+
+on:
+  workflow_dispatch
+  # push:
+  #   branches:
+  #     - main
+
+env:
+  PROJECT_ID: ${{ secrets.PROD_PROJECT_ID || secrets.GCP_PROJECT_ID }}
+  PROJECT_NUMBER: ${{ secrets.PROD_PROJECT_NUMBER || secrets.GCP_PROJECT_NUMBER }}
+
+jobs:
+  deploy-production:
+    runs-on: ubuntu-latest
+    if: false # Skip this job for now
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate with Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: "projects/${{ env.PROJECT_NUMBER }}/locations/global/workloadIdentityPools/github/providers/github-actions"
+          service_account: "github-actions-sa@${{ env.PROJECT_ID }}.iam.gserviceaccount.com"
+
+      - name: Cache Google Cloud SDK
+        id: "cache-gcloud"
+        uses: actions/cache@v4
+        with:
+          path: /opt/hostedtoolcache/gcloud
+          key: ${{ runner.os }}-gcloud
+
+      - name: Setup Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker auth
+        run: gcloud auth configure-docker
+
+      - name: Build and Deploy All Services
+        run: |
+          echo "Starting production deployment..."
+
+          # Define regions and their max instances
+          declare -A REGIONS=(
+            ["us-central1"]=100
+            ["us-east1"]=50
+            ["northamerica-northeast1"]=50
+          )
+
+          # Services to deploy
+          SERVICES="lazy-lagoon xlsx-processor restructured"
+
+          # Create temporary directory for build tracking
+          BUILD_DIR=$(mktemp -d)
+
+          # Submit all builds in parallel
+          for service in $SERVICES; do
+            echo "Submitting builds for $service..."
+            
+            for region in "${!REGIONS[@]}"; do
+              max_instances=${REGIONS[$region]}
+              echo "  - $service to $region (max instances: $max_instances)"
+              
+              gcloud builds submit $service \
+                --config=$service/cloudbuild.yaml \
+                --substitutions=_DEPLOY_REGION=$region,_SERVICE_NAME=$service,_MAX_INSTANCES=$max_instances,COMMIT_SHA=${{ github.sha }},SHORT_SHA=${GITHUB_SHA::7},BRANCH_NAME=main,_ENVIRONMENT=prod \
+                --async \
+                --format="value(name)" > $BUILD_DIR/$service-$region-build.txt &
+            done
+          done
+
+          # Wait for all builds to submit
+          wait
+
+          echo "All builds submitted, monitoring progress..."
+
+          # Monitor each build
+          failed=false
+          for service in $SERVICES; do
+            for region in "${!REGIONS[@]}"; do
+              if [ -f "$BUILD_DIR/$service-$region-build.txt" ]; then
+                build_id=$(cat $BUILD_DIR/$service-$region-build.txt)
+                echo "Monitoring $service in $region: $build_id"
+                
+                # Wait for build completion
+                if ! gcloud builds log $build_id --stream; then
+                  echo "✗ $service deployment to $region failed"
+                  failed=true
+                else
+                  echo "✓ $service deployed to $region successfully"
+                fi
+              else
+                echo "ERROR: Build ID file not found for $service in $region"
+                failed=true
+              fi
+            done
+          done
+
+          # Clean up
+          rm -rf $BUILD_DIR
+
+          if [ "$failed" = true ]; then
+            echo "One or more deployments failed!"
+            exit 1
+          fi
+
+          echo "All services deployed successfully to all regions!"
+
+      - name: Verify Deployments
+        run: |
+          # Verify all services are running
+          declare -A REGIONS=(
+            ["us-central1"]=100
+            ["us-east1"]=50
+            ["northamerica-northeast1"]=50
+          )
+
+          SERVICES="lazy-lagoon xlsx-processor restructured"
+
+          echo "Verifying deployments..."
+          for service in $SERVICES; do
+            for region in "${!REGIONS[@]}"; do
+              echo -n "Checking $service in $region... "
+              if gcloud run services describe $service --region=$region --format='value(status.url)' &>/dev/null; then
+                echo "✓"
+              else
+                echo "✗ Failed"
+                exit 1
+              fi
+            done
+          done
+
+          echo "All deployments verified successfully!"
+
+  deploy-nonprod:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT_ID: ${{ secrets.NONPROD_PROJECT_ID || secrets.GCP_PROJECT_ID }}
+      PROJECT_NUMBER: ${{ secrets.NONPROD_PROJECT_NUMBER || secrets.GCP_PROJECT_NUMBER }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate with Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: "projects/${{ env.PROJECT_NUMBER }}/locations/global/workloadIdentityPools/github/providers/github-actions"
+          service_account: "github-actions-sa@${{ env.PROJECT_ID }}.iam.gserviceaccount.com"
+
+      - name: Setup Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker auth
+        run: gcloud auth configure-docker
+
+      - name: Build and Deploy All Services to NonProd
+        run: |
+          echo "Starting nonprod deployment..."
+
+          # Define regions and their max instances for nonprod
+          declare -A REGIONS=(
+            ["us-central1"]=10
+          )
+
+          # Services to deploy
+          SERVICES="lazy-lagoon xlsx-processor restructured"
+
+          # Create temporary directory for build tracking
+          BUILD_DIR=$(mktemp -d)
+
+          # Submit all builds in parallel
+          for service in $SERVICES; do
+            echo "Submitting builds for $service to nonprod..."
+            
+            for region in "${!REGIONS[@]}"; do
+              max_instances=${REGIONS[$region]}
+              echo "  - $service to $region (max instances: $max_instances)"
+              
+              gcloud builds submit $service \
+                --config=$service/cloudbuild.yaml \
+                --substitutions=_DEPLOY_REGION=$region,_SERVICE_NAME=$service,_MAX_INSTANCES=$max_instances,COMMIT_SHA=${{ github.sha }},SHORT_SHA=${GITHUB_SHA::7},BRANCH_NAME=main,_ENVIRONMENT=nonprod \
+                --async \
+                --format="value(name)" > $BUILD_DIR/$service-$region-build.txt &
+            done
+          done
+
+          # Wait for all builds to submit
+          wait
+
+          echo "All builds submitted, monitoring progress..."
+
+          # Monitor each build
+          failed=false
+          for service in $SERVICES; do
+            for region in "${!REGIONS[@]}"; do
+              if [ -f "$BUILD_DIR/$service-$region-build.txt" ]; then
+                build_id=$(cat $BUILD_DIR/$service-$region-build.txt)
+                echo "Monitoring $service in $region: $build_id"
+                
+                # Wait for build completion
+                if ! gcloud builds log $build_id --stream; then
+                  echo "✗ $service deployment to $region failed"
+                  failed=true
+                else
+                  echo "✓ $service deployed to $region successfully"
+                fi
+              else
+                echo "ERROR: Build ID file not found for $service in $region"
+                failed=true
+              fi
+            done
+          done
+
+          # Clean up
+          rm -rf $BUILD_DIR
+
+          if [ "$failed" = true ]; then
+            echo "One or more deployments failed!"
+            exit 1
+          fi
+
+          echo "All services deployed successfully to nonprod!"
+
+      - name: Verify NonProd Deployments
+        run: |
+          # Verify all services are running
+          declare -A REGIONS=(
+            ["us-central1"]=10
+          )
+
+          SERVICES="lazy-lagoon xlsx-processor restructured"
+
+          echo "Verifying nonprod deployments..."
+          for service in $SERVICES; do
+            for region in "${!REGIONS[@]}"; do
+              echo -n "Checking $service in $region... "
+              if gcloud run services describe $service --region=$region --format='value(status.url)' &>/dev/null; then
+                echo "✓"
+              else
+                echo "✗ Failed"
+                exit 1
+              fi
+            done
+          done
+
+          echo "All nonprod deployments verified successfully!"

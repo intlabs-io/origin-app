@@ -1,0 +1,81 @@
+name: PR Preview Deployments
+
+on:
+  workflow_dispatch
+  # pull_request:
+  #   types: [opened, edited, synchronize, reopened, closed]
+jobs:
+  check-preview-requested:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    outputs:
+      deploy-infrastructure: ${{ steps.check-description.outputs.deploy-infrastructure }}
+    steps:
+      - name: Check if preview infrastructure is requested
+        id: check-description
+        env:
+          PR_DESCRIPTION: ${{ github.event.pull_request.body }}
+        run: |
+          if echo "$PR_DESCRIPTION" | grep -q "PREVIEW_INFRASTRUCTURE_REQUESTED=TRUE"; then
+            echo "deploy-infrastructure=true" >> $GITHUB_OUTPUT
+            echo "✅ Preview infrastructure deployment requested"
+          else
+            echo "deploy-infrastructure=false" >> $GITHUB_OUTPUT
+            echo "ℹ️ Preview infrastructure deployment not requested. Add 'PREVIEW_INFRASTRUCTURE_REQUESTED=TRUE' to PR description to enable."
+          fi
+
+  deploy-processors:
+    if: github.event.action != 'closed' && needs.check-preview-requested.outputs.deploy-infrastructure == 'true'
+    needs: [check-preview-requested]
+    uses: ./.github/workflows/_preview-processors-deploy.yml
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      region: us-central1
+    secrets: inherit
+
+  deploy-hasura:
+    if: github.event.action != 'closed' && needs.check-preview-requested.outputs.deploy-infrastructure == 'true'
+    needs: [check-preview-requested]
+    uses: ./.github/workflows/_preview-hasura-deploy.yml
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+    secrets: inherit
+
+  update-vercel-env:
+    if: github.event.action != 'closed' && needs.check-preview-requested.outputs.deploy-infrastructure == 'true'
+    needs: [check-preview-requested, deploy-processors, deploy-hasura]
+    uses: ./.github/workflows/_preview-vercel-deploy.yml
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      branch_name: ${{ github.event.pull_request.head.ref }}
+      lazy_lagoon_url: ${{ needs.deploy-processors.outputs.lazy-lagoon-url }}
+      xlsx_processor_url: ${{ needs.deploy-processors.outputs.xlsx-processor-url }}
+      restructured_url: ${{ needs.deploy-processors.outputs.restructured-url }}
+      hasura_console_url: ${{ needs.deploy-hasura.outputs.console_url }}
+      hasura_graphql_endpoint: ${{ needs.deploy-hasura.outputs.graphql_endpoint }}
+      hasura_websocket_endpoint: ${{ needs.deploy-hasura.outputs.websocket_endpoint }}
+      hasura_admin_secret: ${{ needs.deploy-hasura.outputs.admin_secret }}
+      vercel_project_name: ${{ vars.VERCEL_PROJECT_NAME || 'origin-app' }}
+    secrets: inherit
+
+  cleanup-processors:
+    if: github.event.action == 'closed'
+    uses: ./.github/workflows/_preview-processors-cleanup.yml
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      region: us-central1
+    secrets: inherit
+
+  cleanup-hasura:
+    if: github.event.action == 'closed'
+    uses: ./.github/workflows/_preview-hasura-cleanup.yml
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+    secrets: inherit
+
+  cleanup-vercel:
+    if: github.event.action == 'closed'
+    uses: ./.github/workflows/_preview-vercel-cleanup.yml
+    with:
+      branch_name: ${{ github.event.pull_request.head.ref }}
+    secrets: inherit

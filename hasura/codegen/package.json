@@ -1,0 +1,26 @@
+{
+  "name": "origin-hasura-codegen",
+  "version": "1.0.0",
+  "description": "A utility to generate and distribute a Typescript SDK based on our Hasura",
+  "main": "codegen.ts",
+  "scripts": {
+    "generate": "graphql-codegen && mv ./generated/sdk.ts ../../app/src/lib/graphql/sdk.ts"
+  },
+  "author": "Intlabs.io",
+  "license": "private",
+  "dependencies": {
+    "@graphql-codegen/cli": "^5.0.6",
+    "@graphql-codegen/typescript": "^4.1.6",
+    "@graphql-codegen/typescript-generic-sdk": "^4.0.2",
+    "@graphql-codegen/typescript-operations": "^4.6.1",
+    "@graphql-codegen/typescript-react-query": "^6.1.0",
+    "@graphql-codegen/typescript-resolvers": "^4.5.1",
+    "dotenv": "^16.5.0",
+    "graphql": "^16.11.0",
+    "prettier": "^3.6.2"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "trailingComma": "all"
+  }
+}

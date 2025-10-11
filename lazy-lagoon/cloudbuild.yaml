@@ -1,0 +1,59 @@
+# Configuration
+substitutions:
+  _DEPLOY_REGION: '${_DEPLOY_REGION:-us-central1}'  # Can be overridden
+  _SERVICE_NAME: '${_SERVICE_NAME:-lazy-lagoon}'    # Can be overridden for PR previews
+  _MAX_INSTANCES: '100'
+  _GIT_COMMIT_SHA: '${_GIT_COMMIT_SHA:-unknown}'    # Git commit hash for tracking
+  
+steps:
+  # Build the container image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'build'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/${_SERVICE_NAME}:$SHORT_SHA', '.']
+  
+  # Push to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push'
+    args: ['push', 'gcr.io/$PROJECT_ID/${_SERVICE_NAME}:$SHORT_SHA']
+    waitFor: ['build']
+  
+  # Deploy to specified region
+  - name: 'gcr.io/cloud-builders/gcloud'
+    id: 'deploy'
+    args:
+      - 'run'
+      - 'deploy'
+      - '${_SERVICE_NAME}'
+      - '--image=gcr.io/$PROJECT_ID/${_SERVICE_NAME}:$SHORT_SHA'
+      - '--region=${_DEPLOY_REGION}'
+      - '--platform=managed'
+      - '--port=4040'
+      - '--memory=512Mi'
+      - '--cpu=1'
+      - '--max-instances=${_MAX_INSTANCES}'
+      - '--min-instances=0'
+      - '--concurrency=80'
+      - '--timeout=300'
+      - '--no-allow-unauthenticated'
+      - '--update-annotations=git-commit-sha=${_GIT_COMMIT_SHA}'
+    waitFor: ['push']
+  
+  # Tag as latest (only for main branch)
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'tag-latest'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        if [ "$BRANCH_NAME" = "main" ]; then
+          docker tag gcr.io/$PROJECT_ID/${_SERVICE_NAME}:$SHORT_SHA gcr.io/$PROJECT_ID/${_SERVICE_NAME}:latest
+          docker push gcr.io/$PROJECT_ID/${_SERVICE_NAME}:latest
+        fi
+    waitFor: ['push']
+
+images:
+  - 'gcr.io/$PROJECT_ID/${_SERVICE_NAME}:$SHORT_SHA'
+
+options:
+  machineType: 'E2_HIGHCPU_8'
+  substitutionOption: 'ALLOW_LOOSE' 
