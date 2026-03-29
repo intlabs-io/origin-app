@@ -84,7 +84,7 @@
     "eslint-plugin-unicorn": "^60.0.0",
     "jest": "^30.0.5",
     "jest-environment-jsdom": "^30.0.5",
-    "patch-package": "^8.0.0",
+    "patch-package": "^8.0.1",
     "tailwindcss": "^4.1.11",
     "typescript": "^5"
   }
